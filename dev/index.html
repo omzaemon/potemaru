@@ -461,7 +461,7 @@ function drawItem(k,x,y,sz,col){if(IMG[k]&&!col){g.drawImage(IMG[k],x,y,sz,sz);r
 /* ===== 画面モード ===== */
 let mode='main',sel=-1,page=0,game=null,msgEnd=0,msgExtra=null,msgPose='normal1',fr=0,x=60,dir=1,prevCall=null,dlg=null;
 let msgStart=0;
-let evoFrom='',evoMsg='',jumpT=0,petX=80;
+let fxN=0,evoFrom='',evoMsg='',jumpT=0,petX=80;
 cv.addEventListener('pointerdown',e=>{if(mode!=='main'||!st||st.gone||st.form==='egg'||!st.light||asleepAt(new Date()))return;const r=cv.getBoundingClientRect(),lx=(e.clientX-r.left)*240/r.width,ly=(e.clientY-r.top)*160/r.height;if(Math.abs(lx-(petX+40))<34&&ly>50&&Date.now()-jumpT>700){jumpT=Date.now();wake();se('sousa');draw()}});
 function playEvo(){const q=st.evoQ;st.evoQ=null;save();if(!q||st.gone)return;evoFrom=q.from;evoMsg=(st.name?st.name+'が ':'')+NAME[q.to]+'に なった！';msg('…おや？ ようすが…',5200,null,'evo');se('henshin')}
 setInterval(()=>{if(st&&st.evoQ&&mode==='main'&&$('#title').style.display==='none'&&!document.hidden){playEvo();draw()}},500);
@@ -481,8 +481,8 @@ function act(id){
  case'food':choose('なにを あげる？',['ごはん','おやつ'],i=>{mode='main';eat(i===1)});break;
  case'light':choose('でんき',['つける','けす'],i=>{mode='main';st.light=i===0;if(!st.light&&st.call==='light'){st.call=null;careBonus()}se('ok');save()});break;
  case'game':TK().play++;if(st.form==='baby')TK().babyPlay++;game={turn:0,catch:0};se('gameopen');janken();break;
- case'med':if(st.sick){st.sick--;if(!st.sick){careBonus();TK().cure=(TK().cure||0)+1}msg(st.sick?'もう1かい！':'なおった！',1500,null,st.sick?'no':'joy');se('ok')}else msg('げんきだよ',1300,null,'no');break;
- case'flush':if(st.poop){st.poop=0;careBonus();msg('ピカピカ！',1300,null,'joy');se('ok')}else msg('きれいだよ',1300);break;
+ case'med':if(st.sick){st.sick--;if(!st.sick){careBonus();TK().cure=(TK().cure||0)+1;msg('くすりを のんで…',2800,null,'cure')}else msg('もう1かい！',1500,null,'no');se('ok')}else msg('げんきだよ',1300,null,'no');break;
+ case'flush':if(st.poop){fxN=st.poop;st.poop=0;careBonus();msg('おそうじ ちゅう…',2600,null,'flush');se('ok')}else msg('きれいだよ',1300);break;
  case'stat':mode='stat';page=0;break;
  case'disc':if(st.call==='wag'){st.disc=Math.min(100,st.disc+25);st.call=null;careBonus();msg('しつけ せいこう！ わがままを はんせいしたよ',2400,null,'no');se('shitsuke')}else{st.hap=Math.max(0,st.hap-1);msg('わがままじゃ ないのに おこられた…しょぼん。',2400,null,'no');se('okori')}break;
  }
@@ -602,6 +602,21 @@ function draw(){
    const done=bite>=4;
    drawChar(f,done?'joy':(chew?'eat':'normal1'),110,70+(chew&&!done?2:0),false);
    if(done){bar.textContent='おいしい！';drawItem('heart2',170,40+(Math.floor(e/260)%2)*4,24)}
+   return;
+  }
+  if(msgPose==='flush'){
+   const e=Date.now()-msgStart,wx=250-e/1300*290;
+   drawChar(f,e<1400?'normal1':'joy',80,70+(e>=1400&&Math.floor(e/160)%2?-3:0),false);
+   for(let i=0;i<fxN;i++){const px=196,py=124-i*34;if(px<wx)drawItem('poop',px,py,32)}
+   if(e<1400){g.fillStyle='rgba(120,190,255,.55)';g.fillRect(wx,96,240-wx>40?40:240-wx,64);g.fillStyle='rgba(255,255,255,.8)';for(let k=0;k<6;k++)g.fillRect(wx+4+((k*13+Math.floor(e/60))%32),100+k*10,6,4)}
+   else{bar.textContent='ピカピカ！';const t=Math.floor(e/180)%2;for(const[px,py]of[[176,104],[206,126],[184,142],[30,110]])drawItem('star',px,py+(t?3:0),14)}
+   return;
+  }
+  if(msgPose==='cure'){
+   const e=Date.now()-msgStart;
+   if(e<1000){drawChar(f,'no',80,70,false);drawItem('sick',150,40,26);const by=10+Math.min(1,e/700)*36;drawItem(IMG.icon_med?'icon_med':'star',112,by,22)}
+   else if(e<1700){if(Math.floor(e/90)%2){g.fillStyle='rgba(255,255,255,.75)';g.fillRect(0,0,240,160)}drawChar(f,'normal1',80,70,false);const r=(e-1000)/700;for(let k=0;k<8;k++){const a=k*Math.PI/4;drawItem('star',116+Math.cos(a)*r*60,96+Math.sin(a)*r*44,12)}}
+   else{bar.textContent='なおった！ げんき いっぱい！';drawChar(f,'joy',80,70+(Math.floor(e/160)%2?-3:0),false);const t=Math.floor((e-1700)/40);for(let k=0;k<4;k++){const y=140-((t*2+k*30)%120);drawItem('star',60+k*36,y,12)}}
    return;
   }
   if(msgPose==='evo'){
@@ -976,7 +991,7 @@ setSnd(cfg.snd);renderIcons();
 if(window.DEVAPP&&!st.dev99){st.pts+=99;st.dev99=1;save()}
 catchUp();draw();renderRun();renderDex();renderSlots();renderSheets();
 setInterval(loop,600);
-setInterval(()=>{if(Date.now()-jumpT<800||(mode==='msg'&&msgPose==='evo')||mode==='msg'||mode==='janres'||mode==='jk')draw()},110);
+setInterval(()=>{if(Date.now()-jumpT<800||(mode==='msg'&&(msgPose==='evo'||msgPose==='flush'||msgPose==='cure'))||mode==='msg'||mode==='janres'||mode==='jk')draw()},110);
 document.querySelector('.scr').addEventListener('click',e=>{if(mode!=='jk')return;wake();const r=e.currentTarget.getBoundingClientRect();jkPick(e.clientX-r.left<r.width/2?0:1);draw()});
 if(window.claude&&claude.use){
  mcpP=claude.use('mcp').catch(()=>null);
