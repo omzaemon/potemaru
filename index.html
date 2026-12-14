@@ -145,8 +145,8 @@ details.card summary{cursor:pointer;font-size:17px}
  <div id="wMain">
  <h3 class="wh"><img class="ic16" src="assets/w_drop.png" alt="">おみずを のもう！ <small>(目標 2L / 8はい)</small></h3>
  <div class="wcards">
-  <button class="wc" data-w="250"><img class="wi" src="assets/w_cup.png" alt=""><span><b>コップ</b><small>250ml</small></span><i>+2pt</i></button>
-  <button class="wc" data-w="500"><img class="wi" src="assets/w_bottle.png" alt=""><span><b>ボトル</b><small>500ml</small></span><i>+4pt</i></button>
+  <button class="wc" data-w="250"><img class="wi" src="assets/w_cup.png" alt=""><span><b>コップ</b><small>250ml</small></span><i>+1pt</i></button>
+  <button class="wc" data-w="500"><img class="wi" src="assets/w_bottle.png" alt=""><span><b>ボトル</b><small>500ml</small></span><i>+2pt</i></button>
  </div>
  <div class="wrow"><button class="pill wl" id="wLate"><img src="assets/w_late.png" alt=""><span>漏れてたので記録<small>(ポイントなし)</small></span></button><p id="wMsg"></p></div>
  <div id="wLateBox" hidden style="text-align:center;margin:4px 0 0"><button class="pill" data-wl="250">コップ 250ml</button> <button class="pill" data-wl="500">500ml</button></div>
@@ -166,12 +166,12 @@ details.card summary{cursor:pointer;font-size:17px}
 
  <details class="card"><summary>ボーナスの ルール</summary>
   <div class="rules">
-   <div><span>コップ1杯（250ml）</span><b>2pt</b></div>
-   <div><span>ボトル（500ml）</span><b>4pt</b></div>
+   <div><span>コップ1杯（250ml）</span><b>1pt</b></div>
+   <div><span>ボトル（500ml）</span><b>2pt</b></div>
    <div><span>つぎの きろくまで</span><b>30ぷん</b></div>
-   <div><span>1日 2L たっせい</span><b>+5pt</b></div>
-   <div><span>れんぞく たっせい</span><b>+日数pt（最大5）</b></div>
-   <div><span>1日の じょうげん</span><b>25pt</b></div>
+   <div><span>1日 2L たっせい</span><b>+3pt</b></div>
+   <div><span>れんぞく たっせい</span><b>+日数pt（最大3）</b></div>
+   <div><span>1日の じょうげん</span><b>12pt</b></div>
    <div><span>きろく するたびに ごきげん</span><b>+1</b></div>
    <div><span>たっせいの日「うるおい まんたん！」</span><b>びょうきに なりにくい</b></div>
    <div><span>ほしのかけら・おへやの かざり</span><b>おみず 累計5Lで</b></div>
@@ -753,7 +753,7 @@ function devId(){try{const c=JSON.parse(localStorage.getItem('omz-cfg')||'{}');i
  let d=null;try{d=localStorage.getItem('potemaru-dev')}catch(e){}
  if(!d){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';d=Array.from(crypto.getRandomValues(new Uint8Array(28)),b=>A[b%62]).join('');try{localStorage.setItem('potemaru-dev',d)}catch(e){}}
  return d}
-const WKEY=PFX+'potemaru-water',WGOAL=2000,WCAP=25,WUNLOCK=5000,WCD=30*60000;
+const WKEY=PFX+'potemaru-water',WGOAL=2000,WCAP=12,WUNLOCK=5000,WCD=30*60000;
 let W={days:{},last:0,total:0,streak:{d:'',n:0}};
 try{W=Object.assign(W,JSON.parse(localStorage.getItem(WKEY))||{})}catch(e){}
 const saveW=()=>{if(window.__noSave)return;try{localStorage.setItem(WKEY,JSON.stringify(W))}catch(e){}};
@@ -766,9 +766,9 @@ function drinkWater(ml,late,force,kind){
  if(!late&&!force&&now-W.last<WCD){wMsg(`あと ${Math.ceil((WCD-(now-W.last))/60000)}ぷんで つぎを きろく できるよ`);se('okori');return}
  D.cups+=ml/250;D.ml+=ml;W.total+=ml;D.n=D.n||{};const kd=late?'late':(kind||(ml===250?'cup':'bottle'));D.n[kd]=(D.n[kd]||0)+1;if(!st.gone&&st.form!=='egg'){st.wMl=(st.wMl||0)+ml;st.wCups=(st.wCups||0)+ml/250}
  if(late){D.late+=ml;if(D.ml>=WGOAL)D.goal=true;saveW();save();wMsg(`${ml}ml を きろくしたよ（ポイントは なし）`);renderRun();return}
- W.last=now;let pt=ml===250?2:4,goalNow=false;
- if(!D.bonus&&D.ml-D.late>=WGOAL){D.goal=true;D.bonus=true;goalNow=true;pt+=5;
-  W.streak.n=W.streak.d&&nextDay(W.streak.d)===day?W.streak.n+1:1;W.streak.d=day;pt+=Math.min(5,W.streak.n)}
+ W.last=now;let pt=ml===250?1:2,goalNow=false;
+ if(!D.bonus&&D.ml-D.late>=WGOAL){D.goal=true;D.bonus=true;goalNow=true;pt+=3;
+  W.streak.n=W.streak.d&&nextDay(W.streak.d)===day?W.streak.n+1:1;W.streak.d=day;pt+=Math.min(3,W.streak.n)}
  pt=Math.max(0,Math.min(pt,WCAP-D.pt));D.pt+=pt;st.pts+=pt;
  if(!st.gone&&st.form!=='egg'){st.hap=Math.min(4,st.hap+1);clearNeed(1)}
  saveW();save();se('bonus');
@@ -811,7 +811,7 @@ $('#calNext').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1)
 const REW=[
  {k:'feast',n:'ごちそう',c:3,d:'おなか まんたん・ごきげん +1・たいじゅう +1g',f:()=>{st.hun=4;st.hap=Math.min(4,st.hap+1);st.wt+=1;return['ごちそう！','feast','eat']}},
  {k:'toy',n:'おもちゃ',c:2,d:'ごきげん まんたん',f:()=>{st.hap=4;return['わーい！','toy','joy']}},
- {k:'miss',n:'やりなおしの おまもり',c:6,d:'おせわミスを 1つ けす',f:()=>{st.miss=Math.max(0,st.miss-1);return['ミスが 1つ きえた',null,'joy']}},
+ {k:'miss',n:'やりなおしの おまもり',c:10,daily:1,d:'おせわミスを 1つ けす（1日1回まで）',f:()=>{st.miss=Math.max(0,st.miss-1);return['ミスが 1つ きえた',null,'joy']}},
  {k:'star',n:'ほしのかけら',c:5,sv:1,d:'ほしのかけら +1・ごきげん +1。3つ あつめると…？',f:()=>{st.stars++;st.hap=Math.min(4,st.hap+1);return[`ほしのかけら ${st.stars}こめ！`,'star','joy']}},
  {k:'deco_plant',n:'かんようしょくぶつ',c:4,deco:1,sv:1,d:'おへやに かざる・ごきげん +1。1回 もらえば 次の代も かざれる'},
  {k:'deco_clock',n:'かべどけい',c:4,deco:1,sv:1,d:'おへやに かざる・ごきげん +1。1回 もらえば 次の代も かざれる'},
@@ -833,7 +833,7 @@ function renderRun(){
  if(!$('#wMsg').dataset.keep)$('#wMsg').innerHTML=left>0?`⏱ 次の記録まで あと${Math.ceil(left/60000)}分<br><small>(30分クールダウン)</small>`:'いつでも きろく できるよ';
  const sk=W.streak.d&&(W.streak.d===today||nextDay(W.streak.d)===today)?W.streak.n:0;
  $('#wSumDay').textContent=`${now.getMonth()+1}/${now.getDate()}　${(D.ml/1000).toFixed(2)}L ${D.goal?'達成！':''}`;
- $('#wSumStreak').textContent=sk?`連続達成：${sk}日目！${W.streak.d===today?'（ボーナス+'+Math.min(5,sk)+'pt）':''}`:`累計 ${(W.total/1000).toFixed(1)}L`;
+ $('#wSumStreak').textContent=sk?`連続達成：${sk}日目！${W.streak.d===today?'（ボーナス+'+Math.min(3,sk)+'pt）':''}`:`累計 ${(W.total/1000).toFixed(1)}L`;
  renderCal();
 }
 
@@ -842,7 +842,8 @@ const giftClick=e=>{const b=e.target.closest('button[data-r]');if(!b)return;doGi
 function doGift(ri){wake();const r=REW[ri];if(st.gone)return;if(st.form==='egg'){mode='main';msg('うまれてから あげようね',1500);return}
  if(r.deco&&st.owned.includes(r.k)){const on=st.decoOn.includes(r.k);st.decoOn=on?st.decoOn.filter(x=>x!==r.k):[...st.decoOn,r.k];save();se('ok');renderRun();go('care');mode='main';if(!on)msg('すてき！',1600,null,'joy');draw();return}
  if(r.sv&&!unlocked()&&!(r.deco&&st.owned.includes(r.k))){mode='main';msg(`おみずを あと ${((WUNLOCK-W.total)/1000).toFixed(1)}L のむと もらえるよ`,2000,null,'no');return}
- if(st.pts<r.c){mode='main';msg('ポイントが たりないよ',1500,null,'no');se('okori');return}st.pts-=r.c;st.gifts++;
+ if(r.daily&&st.omaDay===dayOf(new Date())){mode='main';msg('おまもりは 1日1回までだよ。また あしたね',1800,null,'no');return}
+ if(st.pts<r.c){mode='main';msg('ポイントが たりないよ',1500,null,'no');se('okori');return}st.pts-=r.c;st.gifts++;if(r.daily)st.omaDay=dayOf(new Date());
  if(r.deco){st.owned.push(r.k);st.decoOn.push(r.k);st.hap=Math.min(4,st.hap+1);clearNeed(1);save();se('bonus');go('care');msg(r.n+'を かざった！',2000,null,'joy');renderRun();return}
  const [t,it,pose]=r.f();clearNeed(1);save();se('bonus');go('care');msg(t,2000,it,pose);renderRun()}
 let gcur=0;
