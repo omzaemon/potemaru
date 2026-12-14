@@ -416,7 +416,7 @@ function catchUp(){
 const IMG={};let skin={},skinRead=false,assetsNS=null,dbNS=null;
 function loadImg(k,id){const im=new Image();im.onload=()=>{IMG[k]=im;if(k.startsWith('icon_'))renderIcons();renderDex();renderSlots();renderSheets();draw();applyLogo()};im.src='/_blob/'+encodeURIComponent(id)}
 function applyLogo(){if(IMG.logo)$('#tLogo').innerHTML=`<img src="${esc(IMG.logo.src)}" alt="ぽてまる">`}
-const DECOPOS={deco_window:[176,8,48],deco_clock:[96,8,36],deco_plant:[2,96,56],deco_plush:[54,120,34]};
+const DECOPOS={deco_window:[152,22,44],deco_clock:[118,28,24],deco_plant:[12,86,40],deco_plush:[186,100,32]};
 function drawDeco(){for(const k of (st.decoOn||[])){const P=DECOPOS[k];if(P)drawItem(k,P[0],P[1],P[2])}}
 const ACCPOS={ribbon:[-30,-80,28],hat:[-18,-86,36],scarf:[-24,-36,48]};
 /* 絵は ふつう・たべる・ねむる の3つ。ゆれ・ジャンプ・首ふりは ここで動かす */
