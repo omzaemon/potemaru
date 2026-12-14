@@ -381,7 +381,8 @@ let live=false;
 const TK=()=>st.tk||(st.tk={meal:0,snack:0,play:0,babyPlay:0,wagIgnore:0,quickOff:0,nk:''});
 const devClk=()=>{if(!window.DEVAPP)return'';try{return localStorage.getItem('dev-clk')||''}catch(e){return''}};
 const hourOf=d=>{const m=devClk();return m==='day'?12:m==='night'?22:d.getHours()};
-const asleepAt=d=>st.form!=='egg'&&(hourOf(d)>=21||hourOf(d)<7);
+const nightAt=d=>st.form!=='egg'&&(hourOf(d)>=21||hourOf(d)<7);
+const asleepAt=d=>nightAt(d)&&!(st.awakeUntil&&+d<st.awakeUntil);
 let SIM=false;
 function rnd(){if(st.rs==null)st.rs=(Math.random()*4294967296)>>>0;let t=(st.rs=(st.rs+0x6D2B79F5)>>>0);t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
 function evolve(f){if(SIM){st.form=f;st.path.push(f);return}if(!live&&f!=='baby'){st.evoQ={from:(st.evoQ&&st.evoQ.from)||st.form,to:f}}st.form=f;st.path.push(f);dex.add(f);if(live){se(f==='baby'?'tanjou':'henshin');if(f!=='baby')msg(NAME[f]+'に なった！',2400)}}
@@ -403,7 +404,7 @@ function step(d){
  st.age++;
  if(st.form==='egg'){if(st.age>=1)evolve('baby');return}
  if(st.stg==null)st.stg={baby:0,child:30,peta:30,koro:360,moji:360}[st.form]??1440;
- const since=st.age-st.stg,night=asleepAt(d);
+ const since=st.age-st.stg,night=nightAt(d);
  let due=null;
  if(st.form==='baby'&&st.age>=30)due=()=>evolve(TK().babyPlay>=1?'child':'peta');
  else if((st.form==='child'||st.form==='peta')&&since>=330)due=()=>evolve(st.disc>=25?'koro':'moji');
@@ -473,7 +474,7 @@ function drawItem(k,x,y,sz,col){if(IMG[k]&&!col){g.drawImage(IMG[k],x,y,sz,sz);r
 let mode='main',sel=-1,page=0,game=null,msgEnd=0,msgExtra=null,msgPose='normal1',fr=0,x=60,dir=1,prevCall=null,dlg=null;
 let msgStart=0;
 let fxN=0,evoFrom='',evoMsg='',jumpT=0,petX=80;
-cv.addEventListener('pointerdown',e=>{if(mode!=='main'||!st||st.gone||st.form==='egg'||!st.light||asleepAt(new Date()))return;const r=cv.getBoundingClientRect(),lx=(e.clientX-r.left)*240/r.width,ly=(e.clientY-r.top)*160/r.height;if(Math.abs(lx-(petX+40))<34&&ly>50&&Date.now()-jumpT>700){jumpT=Date.now();wake();se('sousa');draw()}});
+cv.addEventListener('pointerdown',e=>{if(mode==='main'&&st&&!st.gone&&st.form!=='egg'&&st.light&&asleepAt(new Date())){choose('おこしちゃう？（ごきげん ダウン）',['おこす'],()=>{st.awakeUntil=Date.now()+30*60000;st.hap=Math.max(0,st.hap-2);TK().owl=(TK().owl||0)+1;st.call=null;save();se('okori');msg('むにゃ…おこされちゃった。30ぷんだけ あそべるよ',2400,null,'no')});return}if(mode!=='main'||!st||st.gone||st.form==='egg'||!st.light||asleepAt(new Date()))return;const r=cv.getBoundingClientRect(),lx=(e.clientX-r.left)*240/r.width,ly=(e.clientY-r.top)*160/r.height;if(Math.abs(lx-(petX+40))<34&&ly>50&&Date.now()-jumpT>700){jumpT=Date.now();wake();se('sousa');draw()}});
 function playEvo(){const q=st.evoQ;st.evoQ=null;save();if(!q||st.gone)return;evoFrom=q.from;evoMsg=(st.name?st.name+'が ':'')+NAME[q.to]+'に なった！';msg('…おや？ ようすが…',5200,null,'evo');se('henshin')}
 setInterval(()=>{if(st&&st.evoQ&&mode==='main'&&$('#title').style.display==='none'&&!document.hidden){playEvo();draw()}},500);
 function msg(t,ms,extra,pose){mode='msg';msgStart=Date.now();msgEnd=Date.now()+ms;bar.textContent=t;bar.style.display='block';msgExtra=extra||null;msgPose=pose||'normal1'}
