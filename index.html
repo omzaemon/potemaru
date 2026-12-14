@@ -428,7 +428,7 @@ function drawChar(f,pose,x,y,flip){
  if(f==='egg'&&pose==='normal2')rot=.12;
  const im=charImg(f,pose);
  g.save();g.translate(x+dx+40,y+dy+80);if(rot)g.rotate(rot);if(flip)g.scale(-1,1);
- if(im){g.imageSmoothingEnabled=im.naturalWidth>64;g.drawImage(im,-48,-96,96,96);g.imageSmoothingEnabled=false}
+ if(im){g.imageSmoothingEnabled=im.naturalWidth>64;const k={baby:.6,child:.78,peta:.78,koro:.9,moji:.9}[f]||1;g.drawImage(im,-48*k,-96*k,96*k,96*k);g.imageSmoothingEnabled=false}
  else bmp(f,-40,-80,SC,false);
  g.restore();
  if(f!=='egg'){const ex=x+dx+78,ey=y+dy-6;
