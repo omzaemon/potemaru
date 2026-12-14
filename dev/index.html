@@ -140,6 +140,11 @@ h2{font-size:24px;line-height:1.1;margin:0 0 12px;font-weight:400}
 <style>
 .seen{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 18px}
 .seen .q{width:44px;height:44px;border-radius:8px;background:var(--card);display:grid;place-items:center;font-size:22px;opacity:.7}
+.sf{padding:0;border:0;background:none;cursor:pointer;border-radius:8px}
+#zoom{position:fixed;inset:0;background:rgba(10,30,30,.55);display:grid;place-items:center;z-index:50}
+#zoom .zc{background:#fdf3dc;color:#3a2a1e;border-radius:20px;padding:18px 22px 14px;text-align:center;min-width:220px;box-shadow:0 0 0 4px #3a2a1e}
+#zoom .zc canvas,#zoom .zc img{width:192px;height:192px;image-rendering:pixelated;object-fit:contain;background:var(--lcd);border-radius:14px;display:block;margin:0 auto 10px}
+#zoom .zn{font-size:22px}#zoom .zs{font-size:13px;opacity:.7;margin-top:6px}
 .seen canvas,.seen img{width:44px;height:44px;border-radius:8px;background:var(--lcd);image-rendering:pixelated;object-fit:contain}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .tc{position:relative;background:#f6e7d0 center/100% 100% no-repeat;color:#3a2a1e;border-radius:16px;border:4px solid var(--sh);padding:10px;aspect-ratio:5/7;display:flex;flex-direction:column;gap:4px}
@@ -815,10 +820,13 @@ function sendSched(){
  }catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){catchUp();sendSched()}});
+function zoomForm(f){let z=$('#zoom');if(!z){z=document.createElement('div');z.id='zoom';z.setAttribute('role','dialog');z.onclick=()=>z.remove();document.body.appendChild(z)}
+ z.innerHTML=`<div class="zc">${pic(f)}<div class="zn">${esc(NAME[f]||f)}</div><div class="zs">タップで とじる</div></div>`;paintCanv(z);se('sousa')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b)zoomForm(b.dataset.z)});
 function renderDex(){
  (st.path||[]).forEach(f=>dex.add(f));album.forEach(a=>(a.path||[a.form]).forEach(f=>dex.add(f)));
  $('#seenN').textContent=`みつけた すがた ${ALLF.filter(f=>dex.has(f)).length} / ${ALLF.length}`;
- const s=$('#seen');s.innerHTML=ALLF.map(f=>dex.has(f)?pic(f):`<span class="q" aria-label="まだ であっていない">？</span>`).join('');paintCanv(s);
+ const s=$('#seen');s.innerHTML=ALLF.map(f=>dex.has(f)?`<button class="sf" data-z="${esc(f)}" aria-label="${esc(NAME[f]||f)}">${pic(f)}</button>`:`<span class="q" aria-label="まだ であっていない">？</span>`).join('');paintCanv(s);
  const cur=st.gone?null:{gen:st.gen,name:st.name,form:st.form,born:st.born,days:Math.floor(st.age/1440),wt:st.wt,km:Math.round(st.km*10)/10,miss:st.miss,gifts:st.gifts,path:st.path};
  const list=album.slice().sort((a,b)=>b.gen-a.gen||b.born-a.born);
  const all=(cur?[[cur,true]]:[]).concat(list.map(a=>[a,false]));cardData=all;
