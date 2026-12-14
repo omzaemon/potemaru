@@ -142,7 +142,6 @@ details.card summary{cursor:pointer;font-size:17px}
 #syncMsg{font-size:14px;margin:10px 0 0;min-height:1.4em}
 </style>
 <section class="view" id="v-run">
- <div id="runStage"></div>
  <div id="wMain">
  <h3 class="wh"><img class="ic16" src="assets/w_drop.png" alt="">おみずを のもう！ <small>(目標 1.5L / 6はい)</small></h3>
  <div class="wcards">
@@ -1085,7 +1084,7 @@ $('#rs').onclick=e=>{
 };
 
 /* ===== 画面きりかえ ===== */
-function go(v){{const sg=$('.stage'),mt=$('.meters');if(v==='run'){$('#runStage').append(sg,mt)}else if(v==='care'&&sg.parentElement.id==='runStage'){$('#v-care').insertBefore(mt,$('.ctl'));$('#v-care').insertBefore(sg,mt)}}document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v===v));if(v==='care')draw();if(v==='dex')renderDex();if(v==='run')renderRun()}
+function go(v){document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v===v));if(v==='care')draw();if(v==='dex')renderDex();if(v==='run')renderRun()}
 document.querySelectorAll('nav button').forEach(b=>{b.setAttribute('aria-current','');b.onclick=()=>go(b.dataset.v)});
 document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v==='care'));
 const T=$('#title');const start=()=>{wake();T.style.display='none';se('gameopen')};T.onclick=start;T.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')start()};
