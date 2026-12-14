@@ -189,6 +189,9 @@ pre{white-space:pre-wrap;background:rgba(0,0,0,.25);padding:10px;border-radius:1
 </style>
 <section class="view" id="v-set">
  <h2>せってい</h2>
+ <div class="card"><p style="margin:0 0 4px">おひっこし</p><p style="font-size:13px;opacity:.75;margin:0 0 8px">きしゅへんこうの ときに、ぽてまるを あたらしい スマホへ つれていけます。コードを つくると、この スマホの 子は おひっこしの じゅんびに 入ります。</p>
+  <div class="seg"><button class="pill" id="mvOut">ひっこしコードを つくる</button><button class="pill" id="mvIn">コードで うけとる</button></div>
+  <div id="mvBox" style="margin-top:8px"></div></div>
  <div class="card"><p style="margin:0 0 8px">おと</p><div class="seg"><button class="pill" id="sOn">あり</button><button class="pill" id="sOff">なし</button></div></div>
  <div class="card devonly">
   <h2 style="font-size:19px">画像の さしかえ</h2>
@@ -371,7 +374,7 @@ if(!st||typeof st.t!=='number')st=fresh();else{const o=st;st=Object.assign(fresh
 {st.acc=null;st.decoOn=st.decoOn||[];st.owned=(st.owned||[]).filter(k=>k.startsWith('deco_'));const MV={run:'niko',teku:'shizu',pyon:'niko',kin:'hoshi'};if(MV[st.form])st.form=MV[st.form];st.path=(st.path||[]).map(p=>MV[p]||p)}
 try{cfg=JSON.parse(localStorage.getItem(CKEY))}catch(e){}
 cfg=Object.assign({mode:'tap',snd:true,dex:['egg'],px:20},cfg||{});dex=new Set(cfg.dex);
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st));cfg.dex=[...dex];localStorage.setItem(CKEY,JSON.stringify(cfg))}catch(e){}}
+function save(){if(window.__noSave)return;try{localStorage.setItem(KEY,JSON.stringify(st));cfg.dex=[...dex];localStorage.setItem(CKEY,JSON.stringify(cfg))}catch(e){}}
 let live=false;
 
 const TK=()=>st.tk||(st.tk={meal:0,snack:0,play:0,babyPlay:0,wagIgnore:0,quickOff:0,nk:''});
@@ -424,6 +427,7 @@ function step(d){
 let lastCU=0;
 function catchUp(){
  const now=Date.now();
+ if(st.movedOut){st.t=now;return}
  if(window.DEVAPP){const sp=+localStorage.getItem('dev-speed')||1;if(sp>1&&lastCU&&now-lastCU<60000)st.t-=(now-lastCU)*(sp-1);lastCU=now}
  if(now-st.t>7*864e5)st.t=now-7*864e5;
  live=now-st.t<180000;
@@ -507,6 +511,7 @@ function jkPick(i){
 }
 function drawArrow(x,y,dir,len,col){const A={right:0,down:Math.PI/2,left:Math.PI,up:-Math.PI/2}[dir];g.save();g.translate(x,y);g.rotate(A);g.fillStyle=PX;g.fillRect(-len/2-2,-6,len*.6+4,12);g.beginPath();g.moveTo(len*.1-2,-14);g.lineTo(len/2+4,0);g.lineTo(len*.1-2,14);g.closePath();g.fill();g.fillStyle=col;g.fillRect(-len/2,-4,len*.6,8);g.beginPath();g.moveTo(len*.1,-10);g.lineTo(len/2,0);g.lineTo(len*.1,10);g.closePath();g.fill();g.restore()}
 function press(b){
+ if(st.movedOut){draw();return}
  wake();
  if(mode==='msg'||mode==='janres')return;
  if(mode==='name'){if(b==='B')$('#nmOk')&&$('#nmOk').click();return}
@@ -535,6 +540,7 @@ document.addEventListener('keydown',e=>{if(!$('#v-care').classList.contains('on'
 
 /* ===== 描画 ===== */
 function draw(){
+ if(st&&st.movedOut){g.fillStyle=BG;g.fillRect(0,0,240,160);bar.style.display='none';showOv('おひっこし しました\n新しい スマホで あそんでね\n\n（せってい から とりけせます）');return}
  g.fillStyle=BG;g.fillRect(0,0,240,160);
  if(IMG.bg)g.drawImage(IMG.bg,0,0,240,160);
  drawDeco();
@@ -839,6 +845,39 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){catchUp();
 function zoomForm(f){let z=$('#zoom');if(!z){z=document.createElement('div');z.id='zoom';z.setAttribute('role','dialog');z.onclick=()=>z.remove();document.body.appendChild(z)}
  z.innerHTML=`<div class="zc">${pic(f)}<div class="zn">${esc(NAME[f]||f)}</div><div class="zs">タップで とじる</div></div>`;paintCanv(z);se('sousa')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b)zoomForm(b.dataset.z)});
+async function packData(){
+ const raw=JSON.stringify({v:1,st,cfg:{dex:[...dex]},album});
+ const bytes=new TextEncoder().encode(raw);let out=bytes;
+ try{if(window.CompressionStream){out=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())}}catch(e){out=bytes}
+ let b='';out.forEach(c=>b+=String.fromCharCode(c));return (out===bytes?'P0':'P1')+btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+async function unpackData(code){
+ code=code.trim().replace(/\s+/g,'');const k=code.slice(0,2);let s=code.slice(2).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';
+ const bin=Uint8Array.from(atob(s),c=>c.charCodeAt(0));let bytes=bin;
+ if(k==='P1')bytes=new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());else if(k!=='P0')throw new Error('code');
+ const d=JSON.parse(new TextDecoder().decode(bytes));if(!d||!d.st||typeof d.st.t!=='number')throw new Error('data');return d;
+}
+function renderMove(){
+ const box=$('#mvBox');if(!box)return;
+ if(st.movedOut){box.innerHTML='<p style="font-size:13px;margin:0 0 6px">この スマホの 子は おひっこし ちゅうです。</p><textarea id="mvCode" readonly style="width:100%;height:84px;font-size:12px"></textarea><div class="seg" style="margin-top:6px"><button class="pill" id="mvCopy">コピー</button><button class="pill" id="mvCancel">ひっこしを とりけす</button></div>';
+  packData().then(c=>{$('#mvCode').value=c});
+  $('#mvCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#mvCode').value);$('#mvCopy').textContent='コピーしました'}catch(e){$('#mvCode').select()}};
+  $('#mvCancel').onclick=()=>{if(!confirm('おひっこしを やめて、この スマホで そだてつづけますか？'))return;st.movedOut=false;st.t=Date.now()-0;save();renderMove();ov.innerHTML='';draw()};
+ }else box.innerHTML='';
+}
+function wireMove(){
+ $('#mvOut').onclick=()=>{if(st.movedOut){renderMove();return}
+  if(!confirm('ひっこしコードを つくりますか？\nこの スマホの ぽてまるは おひっこしの じゅんびに 入り、ここでは あそべなくなります（あとで とりけせます）'))return;
+  catchUp();st.movedOut=true;save();renderMove();draw()};
+ $('#mvIn').onclick=()=>{const box=$('#mvBox');box.innerHTML='<p style="font-size:13px;margin:0 0 6px">前の スマホで つくった コードを はりつけてね</p><textarea id="mvPaste" style="width:100%;height:84px;font-size:12px"></textarea><div class="seg" style="margin-top:6px"><button class="pill" id="mvGo">うけとる</button></div><p id="mvErr" style="font-size:13px;color:#d6334a;margin:6px 0 0"></p>';
+  $('#mvGo').onclick=async()=>{const v=$('#mvPaste').value;if(!v.trim()){$('#mvErr').textContent='コードを はりつけてね';return}
+   let d;try{d=await unpackData(v)}catch(e){$('#mvErr').textContent='コードが よめませんでした。さいごまで コピーできているか たしかめてね';return}
+   if(!confirm(`${d.st.gen||1}代目【${d.st.name||'？'}】を うけとりますか？\nこの スマホに いる 子と アルバムは うわがき されます`))return;
+   d.st.movedOut=false;d.st.t=Date.now();window.__noSave=true;
+   try{localStorage.setItem(KEY,JSON.stringify(d.st));const c=Object.assign({},cfg,{dex:[...new Set([...(cfg.dex||[]),...((d.cfg&&d.cfg.dex)||[])])]});localStorage.setItem(CKEY,JSON.stringify(c));localStorage.setItem(PFX+'mochikko-album',JSON.stringify(d.album||[]))}catch(e){$('#mvErr').textContent='ほぞんできませんでした';return}
+   alert('おひっこし かんりょう！ よろしくね');location.reload()}};
+ renderMove();
+}
 function renderDex(){
  (st.path||[]).forEach(f=>dex.add(f));album.forEach(a=>(a.path||[a.form]).forEach(f=>dex.add(f)));
  $('#seenN').textContent=`みつけた すがた ${ALLF.filter(f=>dex.has(f)).length} / ${ALLF.length}`;
@@ -989,7 +1028,7 @@ try{if(new URLSearchParams(location.search).has('dev'))localStorage.setItem('pot
 if(!IS_CLAUDE){const auto=()=>{if(Date.now()-lastRelay>10*60e3)relaySync(true).then(()=>{renderRun();draw()}).catch(()=>{})};setTimeout(auto,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')auto()})}
 setSnd(cfg.snd);renderIcons();
 if(window.DEVAPP&&!st.dev99){st.pts+=99;st.dev99=1;save()}
-catchUp();draw();renderRun();renderDex();renderSlots();renderSheets();
+catchUp();draw();renderRun();try{wireMove()}catch(e){}renderDex();renderSlots();renderSheets();
 setInterval(loop,600);
 setInterval(()=>{if(Date.now()-jumpT<800||(mode==='msg'&&(msgPose==='evo'||msgPose==='flush'||msgPose==='cure'))||mode==='msg'||mode==='janres'||mode==='jk')draw()},110);
 document.querySelector('.scr').addEventListener('click',e=>{if(mode!=='jk')return;wake();const r=e.currentTarget.getBoundingClientRect();jkPick(e.clientX-r.left<r.width/2?0:1);draw()});
