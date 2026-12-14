@@ -90,6 +90,21 @@ h2{font-size:24px;line-height:1.1;margin:0 0 12px;font-weight:400}
 .wcal h3{margin:0 0 4px;font-size:17px}.wsl{margin:0 0 8px;display:flex;flex-direction:column}.wsl b{font-size:18px;font-weight:400}.wsl span{font-size:14px;opacity:.85}
 .calhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cal b{font-weight:400;font-size:12px;opacity:.7}.cal button{border:0;border-radius:8px;background:#fdf3dc;color:#3a2a1e;padding:3px 0;min-height:42px;font:inherit;font-size:12px;line-height:1.2}.cal button.g{background:#bfe6fb}.cal button.t{outline:2px solid #ffd34d}.cal button.sel{outline:2px solid #3a2a1e}.cal span{display:block;font-size:11px}
+.ic16{width:22px;height:22px;image-rendering:pixelated;vertical-align:-4px;margin-right:4px;object-fit:contain}
+.wl{flex-direction:row!important;align-items:center;gap:6px}.wl img{width:28px;height:28px;image-rendering:pixelated;object-fit:contain}.wl span{display:flex;flex-direction:column}
+.calp{background:#fdf3dc;color:#3a2a1e;border-radius:20px;padding:14px 10px 12px;margin-top:10px}
+.calp .calhd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}.calp h3{margin:0;font-size:17px}
+.calnav{display:flex;align-items:center;gap:8px}.calnav button{border:0;background:none;padding:2px}.calnav img{width:18px;height:26px;image-rendering:pixelated;object-fit:contain}.calnav b{font-size:20px;font-weight:400}
+.calsum{text-align:right;margin:4px 0 8px;font-size:13px}
+.calp .cal{gap:0;border:2px solid #e3cfae;border-radius:10px;overflow:hidden;background:#fff8ea}
+.calp .cal>b{background:#f3e3c6;padding:4px 0;font-size:13px;opacity:1}.calp .cal>b.su{color:#d6334a}.calp .cal>b.sa{color:#3a6bd6}
+.calp .cal button,.calp .cal i{border:0;border-right:1px solid #ecdcbe;border-bottom:1px solid #ecdcbe;border-radius:0;background:none;min-height:50px;padding:3px 1px;color:#3a2a1e;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;outline:0}
+.calp .cal button .dn{font-size:15px;display:flex;align-items:center;gap:1px}.calp .cal .su .dn{color:#d6334a}.calp .cal .sa .dn{color:#3a6bd6}
+.calp .cal button .dn img{width:13px;height:13px}.calp .cal button .lv{font-size:11px;display:flex;align-items:center;gap:1px;white-space:nowrap}.calp .cal button .lv img{width:9px;height:11px}
+.calp .cal img{image-rendering:pixelated;object-fit:contain}.calp .cal .dot{width:6px;height:6px;border-radius:50%;background:#e3cfae;margin-top:6px}
+.calp .cal button.t{outline:2px solid #5ab8f0;outline-offset:-2px;background:#eaf7ff}.calp .cal button.sel{outline:2px solid #3a2a1e;outline-offset:-2px}
+.cald{margin:10px 0 0;border:2px solid #9fd3f2;border-radius:12px;background:#eaf7ff;padding:8px 10px;font-size:13px;line-height:1.6;min-height:3em}.cald .h{display:flex;justify-content:space-between;font-size:15px}.cald .sk{background:#ffd34d;border-radius:999px;padding:0 8px;float:right}
+.calback{border:0;background:none;color:#3a2a1e;font:inherit;font-size:18px;display:flex;align-items:center;gap:6px;margin-top:10px}.calback img{width:26px;height:22px;image-rendering:pixelated;object-fit:contain}
 details.card summary{cursor:pointer;font-size:17px}
 .win .gd{margin:8px 10px 2px;font-size:13px;line-height:1.5;min-height:2.9em}.win .gd span{opacity:.6;font-size:12px}
 .win .gl small{font-size:13px;white-space:nowrap}
@@ -128,19 +143,29 @@ details.card summary{cursor:pointer;font-size:17px}
 </style>
 <section class="view" id="v-run">
  <div id="runStage"></div>
- <h3 class="wh"><span class="drop"></span>おみずを のもう！ <small>(目標 1.5L / 6はい)</small></h3>
+ <div id="wMain">
+ <h3 class="wh"><img class="ic16" src="assets/w_drop.png" alt="">おみずを のもう！ <small>(目標 1.5L / 6はい)</small></h3>
  <div class="wcards">
-  <button class="wc" data-w="250"><canvas class="wi" data-ico="cup" width="16" height="16"></canvas><span><b>コップ</b><small>250ml</small></span><i>+2pt</i></button>
-  <button class="wc" data-w="500"><canvas class="wi" data-ico="bottle" width="16" height="16"></canvas><span><b>ボトル</b><small>500ml</small></span><i>+4pt</i></button>
-  <button class="wc" data-w="500g"><img class="wi" id="wPetIco" alt=""><span><b>がぶ飲み</b><small>500ml</small></span><i>+4pt</i></button>
+  <button class="wc" data-w="250"><img class="wi" src="assets/w_cup.png" alt=""><span><b>コップ</b><small>250ml</small></span><i>+2pt</i></button>
+  <button class="wc" data-w="500"><img class="wi" src="assets/w_bottle.png" alt=""><span><b>ボトル</b><small>500ml</small></span><i>+4pt</i></button>
+  <button class="wc" data-w="500g"><img class="wi" src="assets/w_gabu.png" alt=""><span><b>がぶ飲み</b><small>500ml</small></span><i>+4pt</i></button>
  </div>
- <div class="wrow"><button class="pill wl" id="wLate">漏れてたので記録<small>(ポイントなし)</small></button><p id="wMsg"></p></div>
+ <div class="wrow"><button class="pill wl" id="wLate"><img src="assets/w_late.png" alt=""><span>漏れてたので記録<small>(ポイントなし)</small></span></button><p id="wMsg"></p></div>
  <div id="wLateBox" hidden style="text-align:center;margin:4px 0 0"><button class="pill" data-wl="250">コップ 250ml</button> <button class="pill" data-wl="500">500ml</button></div>
  <div class="wrow wsum"><b id="wToday"></b><b id="wLeft" class="acc"></b></div>
- <div class="card wcal"><h3>おみずカレンダー</h3>
+ <div class="card wcal"><h3><img class="ic16" src="assets/w_cal_small.png" alt="">おみずカレンダー</h3>
   <p class="wsl"><b id="wSumDay" class="acc"></b><span id="wSumStreak"></span></p>
-  <div class="calhd"><button class="pill" id="calPrev" aria-label="前の月">‹</button><span id="calTitle"></span><button class="pill" id="calNext" aria-label="次の月">›</button></div>
-  <div class="cal" id="cal"></div><p id="calInfo" style="text-align:center;margin:8px 0 0;font-size:14px;min-height:2.6em">日づけを おすと、その日の きろくが 見られるよ</p></div>
+  <button class="pill" id="calOpen" style="width:100%"><img class="ic16" src="assets/w_cal_big.png" alt=""> カレンダーを ひらく</button></div>
+ </div>
+ <div id="wCalView" hidden><div class="calp">
+  <div class="calhd"><h3><img class="ic16" src="assets/w_cal_small.png" alt="">おみずカレンダー <span id="calMon"></span></h3><div class="calnav"><button id="calPrev" aria-label="前の月"><img src="assets/w_arr_l.png" alt=""></button><b id="calTitle"></b><button id="calNext" aria-label="次の月"><img src="assets/w_arr_r.png" alt=""></button></div></div>
+  <p class="calsum" id="calSum"></p>
+  <div class="cal" id="cal"></div>
+  <div class="cald" id="calInfo"></div>
+  <button class="calback" id="calBack"><img src="assets/w_back.png" alt="">もどる</button>
+ </div></div>
+ <div id="wMain2">
+
  <details class="card"><summary>ボーナスの ルール</summary>
   <div class="rules">
    <div><span>コップ1杯（250ml）</span><b>2pt</b></div>
@@ -154,6 +179,7 @@ details.card summary{cursor:pointer;font-size:17px}
    <div><span>ほしのかけら・おへやの かざり</span><b>おみず 累計5Lで</b></div>
   </div>
  </details>
+ </div>
  <div class="card devonly"><p style="margin:0 0 8px">おみず テスト</p><div class="seg"><button class="pill" id="wdAdd">記録追加 250ml</button><button class="pill" id="wdCd">クールダウン解除</button><button class="pill" id="wdReset">当日リセット</button></div></div>
  <span hidden id="sPts"></span><span hidden id="wStreak"></span><div hidden id="wFill"></div><span hidden id="wGoal"></span>
 </section>
@@ -737,10 +763,10 @@ const wDay=k=>W.days[k]||(W.days[k]={cups:0,ml:0,late:0,pt:0,goal:false});
 const unlocked=()=>W.total>=WUNLOCK;
 const wGoalDay=d=>{const x=W.days[dayOf(d)];return!!(x&&x.goal&&x.ml-x.late>=WGOAL)};
 function wMsg(t){const m=$('#wMsg');m.textContent=t;m.dataset.keep='1';clearTimeout(wMsg.t);wMsg.t=setTimeout(()=>{delete m.dataset.keep;renderRun()},6000)}
-function drinkWater(ml,late,force){
+function drinkWater(ml,late,force,kind){
  wake();const now=Date.now(),day=dayOf(new Date()),D=wDay(day);
  if(!late&&!force&&now-W.last<WCD){wMsg(`あと ${Math.ceil((WCD-(now-W.last))/60000)}ぷんで つぎを きろく できるよ`);se('okori');return}
- D.cups+=ml/250;D.ml+=ml;W.total+=ml;if(!st.gone&&st.form!=='egg'){st.wMl=(st.wMl||0)+ml;st.wCups=(st.wCups||0)+ml/250}
+ D.cups+=ml/250;D.ml+=ml;W.total+=ml;D.n=D.n||{};const kd=late?'late':(kind||(ml===250?'cup':'bottle'));D.n[kd]=(D.n[kd]||0)+1;if(!st.gone&&st.form!=='egg'){st.wMl=(st.wMl||0)+ml;st.wCups=(st.wCups||0)+ml/250}
  if(late){D.late+=ml;if(D.ml>=WGOAL)D.goal=true;saveW();save();wMsg(`${ml}ml を きろくしたよ（ポイントは なし）`);renderRun();return}
  W.last=now;let pt=ml===250?2:4,goalNow=false;
  if(!D.bonus&&D.ml-D.late>=WGOAL){D.goal=true;D.bonus=true;goalNow=true;pt+=5;
@@ -752,10 +778,9 @@ function drinkWater(ml,late,force){
  if(st.form!=='egg'&&!st.gone&&!st.movedOut&&st.light&&!asleepAt(new Date())){msg(goalNow?'うるおい まんたん！ きょうは びょうきに なりにくいよ':'ごくごく… おいしい！',2600,null,'drink')}
  renderRun();draw();
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){drinkWater(b.dataset.w==='250'?250:500,false);return}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){const v=b.dataset.w;drinkWater(v==='250'?250:500,false,false,v==='250'?'cup':v==='500'?'bottle':'gabu');return}
  const l=e.target.closest('[data-wl]');if(l){drinkWater(+l.dataset.wl,true);$('#wLateBox').hidden=true;return}
- const c=e.target.closest('[data-cal]');if(c){calSel=c.dataset.cal;const D=W.days[calSel],[y,m,d]=calSel.split('-');
-  $('#calInfo').textContent=D&&D.ml?`${+m}月${+d}日：${D.cups}杯・${(D.ml/1000).toFixed(2)}L　${D.goal?'もくひょう たっせい！':'もくひょうまで あと '+((WGOAL-D.ml)/1000).toFixed(2)+'L'}${D.late?'（うち 漏れてた分 '+(D.late/1000).toFixed(2)+'L）':''}`:`${+m}月${+d}日：きろくなし`;renderCal()}});
+ const c=e.target.closest('[data-cal]');if(c){calSel=c.dataset.cal;renderCal()}});
 $('#wLate').onclick=()=>{$('#wLateBox').hidden=!$('#wLateBox').hidden};
 $('#wdAdd').onclick=()=>drinkWater(250,false,true);
 $('#wdCd').onclick=()=>{W.last=0;saveW();wMsg('クールダウンを 解除しました');renderRun()};
@@ -763,15 +788,25 @@ $('#wdReset').onclick=()=>{const k=dayOf(new Date()),D=W.days[k];if(D){W.total=M
 const WICO={cup:['................','...########.....','...#wwwwww#.....','...#wbbbbw#.....','...#wbbbbw#.....','...#wbbbbw#.....','...#wbbbbw#.....','....#bbbb#......','....#bbbb#......','....######......'],bottle:['......##........','......##........','.....####.......','....#wwww#......','....#bbbb#......','....#bwbb#......','....#bbbb#......','....#wwww#......','....#bbbb#......','....#bbbb#......','....######......']};
 document.querySelectorAll('canvas[data-ico]').forEach(c=>{const x=c.getContext('2d'),a=WICO[c.dataset.ico];a.forEach((row,r)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;x.fillStyle=ch==='#'?'#3a2a1e':ch==='w'?'#eaf7ff':'#7cc7f0';x.fillRect(i,r+3,1,1)}})});
 let calM=null,calSel='';
+function streakAt(k){let n=0,d=new Date(k+'T12:00:00');while(true){const x=W.days[dayOf(d)];if(!(x&&x.goal))break;n++;d.setDate(d.getDate()-1)}return n}
 function renderCal(){
- const now=new Date();if(!calM)calM=new Date(now.getFullYear(),now.getMonth(),1);
- $('#calTitle').textContent=`${calM.getFullYear()}年 ${calM.getMonth()+1}月`;
- const first=calM.getDay(),n=new Date(calM.getFullYear(),calM.getMonth()+1,0).getDate(),today=dayOf(now);
- let h='日月火水木金土'.split('').map(c=>`<b>${c}</b>`).join('');for(let i=0;i<first;i++)h+='<i></i>';
- for(let d=1;d<=n;d++){const k=dayOf(new Date(calM.getFullYear(),calM.getMonth(),d)),D=W.days[k];
-  h+=`<button data-cal="${k}" class="${D&&D.goal?'g':''} ${k===today?'t':''} ${k===calSel?'sel':''}">${d}<span>${D&&D.cups?(D.goal?'💧':'')+D.cups+'杯':''}</span></button>`}
+ const now=new Date();if(!calM)calM=new Date(now.getFullYear(),now.getMonth(),1);const today=dayOf(now);if(!calSel)calSel=today;
+ const Y=calM.getFullYear(),M=calM.getMonth();$('#calTitle').textContent=`${M+1}月`;$('#calMon').textContent=`(${M+1}月)`;
+ const first=calM.getDay(),n=new Date(Y,M+1,0).getDate();let tot=0,ach=0;
+ let h='日月火水木金土'.split('').map((c,i)=>`<b class="${i===0?'su':i===6?'sa':''}">${c}</b>`).join('');for(let i=0;i<first;i++)h+='<i></i>';
+ for(let d=1;d<=n;d++){const k=dayOf(new Date(Y,M,d)),D=W.days[k],wd=(first+d-1)%7;if(D){tot+=D.ml;if(D.goal)ach++}
+  const mark=D&&D.goal?`<img src="assets/w_drop_spark.png" alt="達成">`:'';
+  const lv=D&&D.ml?`<span class="lv"><img src="assets/${D.goal?'w_drop':'w_drop_half'}.png" alt="">${(D.ml/1000).toFixed(2).replace(/0$/,'')}L</span>`:k<today?`<span class="lv"><img src="assets/w_drop_empty.png" alt="">0L</span>`:'<span class="dot"></span>';
+  h+=`<button data-cal="${k}" class="${wd===0?'su':wd===6?'sa':''} ${k===today?'t':''} ${k===calSel?'sel':''}"><span class="dn">${d}${mark}</span>${lv}</button>`}
  const c=$('#cal');if(c.dataset.h!==h){c.innerHTML=h;c.dataset.h=h}
+ $('#calSum').textContent=`今月の合計：${(tot/1000).toFixed(2).replace(/0$/,'')}L ／ 達成：${ach}日`;
+ const D=W.days[calSel]||{cups:0,ml:0,goal:false,n:{}},dt=new Date(calSel+'T12:00:00'),wn='日月火水木金土'[dt.getDay()],N=D.n||{};
+ const parts=[['cup','コップ',250],['bottle','ボトル',500],['gabu','がぶ飲み',500]].filter(x=>N[x[0]]).map(x=>`${x[1]} ×${N[x[0]]} (${N[x[0]]*x[2]}ml)`);if(D.late)parts.push(`漏れ記録 (${D.late}ml)`);
+ const sk=D.goal?streakAt(calSel):0;
+ $('#calInfo').innerHTML=`<div class="h"><b style="font-weight:400">${dt.getMonth()+1}月${dt.getDate()}日(${wn}) のきろく</b><b style="font-weight:400">${D.goal?'★':''}${(D.ml/1000).toFixed(2)}L (${D.cups}はい)</b></div>${parts.length?parts.join(' ／ '):'きろく なし'}<br>${sk?`<span class="sk">連続達成：${sk}日目！</span>`:''}${D.goal?'目標 1.5L 達成！ うるおい まんたん':D.ml?`目標 1.5L まで あと ${Math.ceil((WGOAL-D.ml)/250)}ぱい！(${WGOAL-D.ml}ml)`:''}`;
 }
+$('#calOpen').onclick=()=>{$('#wMain').hidden=true;$('#wMain2').hidden=true;$('#wCalView').hidden=false;calSel=dayOf(new Date());renderCal();$('#wCalView').scrollIntoView({behavior:'smooth',block:'start'})};
+$('#calBack').onclick=()=>{$('#wMain').hidden=false;$('#wMain2').hidden=false;$('#wCalView').hidden=true};
 $('#calPrev').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);renderCal()};
 $('#calNext').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);renderCal()};
 
@@ -801,7 +836,6 @@ function renderRun(){
  const sk=W.streak.d&&(W.streak.d===today||nextDay(W.streak.d)===today)?W.streak.n:0;
  $('#wSumDay').textContent=`${now.getMonth()+1}/${now.getDate()}　${(D.ml/1000).toFixed(2)}L ${D.goal?'達成！':''}`;
  $('#wSumStreak').textContent=sk?`連続達成：${sk}日目！${W.streak.d===today?'（ボーナス+'+Math.min(5,sk)+'pt）':''}`:`累計 ${(W.total/1000).toFixed(1)}L`;
- const pi=charImg(st.form==='egg'?'baby':st.form,'eat');if(pi&&$('#wPetIco').src!==pi.src)$('#wPetIco').src=pi.src;
  renderCal();
 }
 
