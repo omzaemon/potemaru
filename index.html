@@ -636,7 +636,7 @@ $('#slogin').onclick=()=>{const u=RELAY+'?login='+devId();if(!window.open(u,'_bl
 let lastRelay=0;
 async function relaySync(auto){
  const m=$('#syncMsg');lastRelay=Date.now();
- const r=await fetch(RELAY+'?dev='+encodeURIComponent(devId())+'&start='+dayOf(new Date(st.born))).then(x=>x.json());
+ const r=await fetch(RELAY+'?dev='+encodeURIComponent(devId())+'&start='+(window.DEVAPP?'2026-12-01':dayOf(new Date(st.born)))).then(x=>x.json());
  if(!r||!r.strava){showLogin(true);m.textContent=r&&r.expired?'Stravaに もういちど ログインしてね':'まだ Stravaと つながっていません。「Stravaで ログイン」から つないでね';return}
  showLogin(false);
  if(r.error){m.textContent='Stravaの きろくを よめませんでした。少しあとで ためしてね';return}
