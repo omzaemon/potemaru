@@ -154,6 +154,7 @@ h2{font-size:24px;line-height:1.1;margin:0 0 12px;font-weight:400}
 .tc.framed .gn,.tc.framed .nm{text-align:center}
 .tc.framed .nm{font-size:16px}
 .tc.framed .st{position:absolute;left:17%;right:17%;top:73%;font-size:13px;line-height:1.5;text-align:center}
+.tc.framed.f2{padding:14% 14% 7%}.tc.framed.f2 .pic{flex:0 0 48%}.tc.framed.f2 .st{top:72%;left:15%;right:15%}
 .tc.framed .bd{top:4px;right:6px}
 .tc .bd{position:absolute;top:8px;right:8px;font-size:13px;background:var(--sh);color:#fff;border-radius:999px;padding:0 8px}
 .tc.leave .bd{background:#8a7d6e}
@@ -755,21 +756,22 @@ function paintCanv(root){root.querySelectorAll('canvas[data-f]').forEach(c=>{con
 function cardHTML(c,now){
  const cls=now?'now':c.endType==='leave'?'leave':'';
  const bdt=now?'そだて中':({grad:'りっぱに すだった',leave:'いえで しちゃった'})[c.endType]||'';
- const fr=IMG.card_frame?` style="background-image:url('${esc(IMG.card_frame.src)}')"`:'';const fc=IMG.card_frame?' framed':'';
+ const fi=(!now&&IMG['card_'+c.endType])||IMG.card_frame;const f2=fi&&fi!==IMG.card_frame?' f2':'';
+ const fr=fi?` style="background-image:url('${esc(fi.src)}')"`:'';const fc=fi?' framed'+f2:'';
  return `<div class="tc ${cls}${fc}"${fr}><span class="bd">${esc(bdt)}</span><div class="gn">${esc(c.gen)}代目</div><div class="nm">【${esc(c.name||'？')}】</div><div class="pic">${pic(c.form)}</div><div class="st">${esc(NAME[c.form]||'')}　${esc(c.days)}さい<br>${esc(c.km)}km・プレゼント${esc(c.gifts||0)}${fc?'':`<br>${esc(fmtD(c.born))}〜${now?'':esc(fmtD(c.endAt))}　${esc(c.wt)}g　ミス${esc(c.miss)}<br>${(c.path||[]).filter(p=>p!=='egg').map(p=>esc(NAME[p]||p)).join('→')}`}</div></div>`;
 }
 let cardData=[];
 async function saveCard(c,now){
  try{await document.fonts.ready}catch(e){}
  const W=732,H=1024,k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d');x.imageSmoothingEnabled=false;
- x.fillStyle='#f6e7d0';x.fillRect(0,0,W,H);if(IMG.card_frame)x.drawImage(IMG.card_frame,0,0,W,H);
+ const fi=(!now&&IMG['card_'+c.endType])||IMG.card_frame,f2=fi&&fi!==IMG.card_frame;x.fillStyle='#f6e7d0';x.fillRect(0,0,W,H);if(fi)x.drawImage(fi,0,0,W,H);const Y=v=>f2?v.n:v.o;
  x.fillStyle='#3a2a1e';x.textAlign='center';x.textBaseline='middle';const F=n=>`${n}px DotGothic16,sans-serif`;
- x.font=F(26);x.fillText(`${c.gen}代目`,W/2,182);x.font=F(34);x.fillText(`【${c.name||'？'}】`,W/2,226);
- const im=charImg(c.form,'normal');if(im)x.drawImage(im,W/2-150,300,300,300);
- x.font=F(26);x.fillText(`${NAME[c.form]||''}　${c.days}さい`,W/2,772);x.fillText(`${c.km}km・プレゼント${c.gifts||0}`,W/2,812);
+ x.font=F(26);x.fillText(`${c.gen}代目`,W/2,Y({o:182,n:140}));x.font=F(34);x.fillText(`【${c.name||'？'}】`,W/2,Y({o:226,n:184}));
+ const im=charImg(c.form,'normal');if(im)x.drawImage(im,W/2-150,Y({o:300,n:250}),300,300);
+ x.font=F(26);x.fillText(`${NAME[c.form]||''}　${c.days}さい`,W/2,Y({o:772,n:762}));x.fillText(`${c.km}km・プレゼント${c.gifts||0}`,W/2,Y({o:812,n:804}));
  const bd=now?'そだて中':({grad:'りっぱに すだった',leave:'いえで しちゃった'})[c.endType]||'';
- if(bd){x.font=F(24);const tw=x.measureText(bd).width+32;x.fillStyle='rgba(15,76,74,.92)';x.beginPath();x.roundRect(W/2-tw/2,842,tw,42,21);x.fill();x.fillStyle='#fff';x.fillText(bd,W/2,864)}
- x.fillStyle='rgba(58,42,30,.5)';x.font=F(16);x.fillText('ぽてまる',W/2,902);
+ if(bd){x.font=F(24);const tw=x.measureText(bd).width+32;x.fillStyle='rgba(15,76,74,.92)';x.beginPath();const by=Y({o:842,n:836});x.roundRect(W/2-tw/2,by,tw,42,21);x.fill();x.fillStyle='#fff';x.fillText(bd,W/2,by+22)}
+ x.fillStyle='rgba(58,42,30,.5)';x.font=F(16);x.fillText('ぽてまる',W/2,Y({o:902,n:900}));
  const blob=await new Promise(r=>k.toBlob(r,'image/png'));const name=`potemaru_${c.gen}dai_${c.name||'card'}.png`;
  const file=new File([blob],name,{type:'image/png'});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'ぽてまる'});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -943,7 +945,7 @@ document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-curre
 const T=$('#title');const start=()=>{wake();T.style.display='none';se('gameopen')};T.onclick=start;T.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')start()};
 
 /* ===== 同梱の画像（Geminiで作って 取りこみ済み） ===== */
-const BUNDLED=['koro_normal','koro_eat','koro_sleep','moji_normal','moji_eat','moji_sleep','bg','logo','card_frame','end_grad','end_grad2','end_leave','name_bg','icon_gift','maru_normal','maru_eat','maru_sleep','goro_normal','goro_eat','goro_sleep','tsun_normal','tsun_eat','tsun_sleep','itaz_normal','itaz_eat','itaz_sleep','hoshi_normal','hoshi_eat','hoshi_sleep','egg_normal','meal','snack','feast','toy','poop','sick','zzz','star','deco_plant','deco_clock','deco_window','deco_plush','baby_normal','baby_eat','baby_sleep','child_normal','child_eat','child_sleep','peta_normal','peta_eat','peta_sleep','fuwa_normal','fuwa_eat','fuwa_sleep','niko_normal','niko_eat','niko_sleep','shizu_normal','shizu_eat','shizu_sleep','icon_food','icon_light','icon_game','icon_med','icon_flush','icon_stat','icon_disc','icon_call'];
+const BUNDLED=['koro_normal','koro_eat','koro_sleep','moji_normal','moji_eat','moji_sleep','bg','logo','card_frame','card_grad','card_leave','end_grad','end_grad2','end_leave','name_bg','icon_gift','maru_normal','maru_eat','maru_sleep','goro_normal','goro_eat','goro_sleep','tsun_normal','tsun_eat','tsun_sleep','itaz_normal','itaz_eat','itaz_sleep','hoshi_normal','hoshi_eat','hoshi_sleep','egg_normal','meal','snack','feast','toy','poop','sick','zzz','star','deco_plant','deco_clock','deco_window','deco_plush','baby_normal','baby_eat','baby_sleep','child_normal','child_eat','child_sleep','peta_normal','peta_eat','peta_sleep','fuwa_normal','fuwa_eat','fuwa_sleep','niko_normal','niko_eat','niko_sleep','shizu_normal','shizu_eat','shizu_sleep','icon_food','icon_light','icon_game','icon_med','icon_flush','icon_stat','icon_disc','icon_call'];
 for(const k of BUNDLED){const im=new Image();im.onload=()=>{if(skin[k])return;IMG[k]=im;renderIcons();renderSheets();renderSlots();renderDex();applyLogo();draw()};im.src='assets/'+k+'.png'}
 /* ===== 起動 ===== */
 if(IS_CLAUDE)document.body.classList.add('claude','dev');
