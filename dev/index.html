@@ -232,7 +232,7 @@ const cv=$('#cv'),g=cv.getContext('2d'),ov=$('#ov'),bar=$('#bar');
 g.imageSmoothingEnabled=false;
 const PX='#2b2350',BG='#fdf3dc',SC=5;
 /* 平成レトロの カラー（内蔵ドット絵の色） */
-const COL={koro:'#ffc58a',moji:'#cdb79a',egg:'#ffc7d9',baby:'#ffe6b0',child:'#ffd79a',peta:'#d8c4a6',fuwa:'#fff0f5',niko:'#ffb25c',shizu:'#c98a5a',maru:'#ffd08a',goro:'#b9a58c',tsun:'#ff9a4d',itaz:'#a5825e',hoshi:'#fff3a6',poop:'#a86b3c',meal:'#4e9a3a',snack:'#ff7fa8',feast:'#e0503c',toy:'#2f9bff',sick:'#7a5cff',zzz:'#4a6cff',ribbon:'#ff4f93',deco_plant:'#4caf50',heart2:'#ff6f8e',gu:'#ffb38a',choki:'#ffb38a',pa:'#ffb38a',deco_clock:'#ff8a4c',deco_window:'#7cc4ff',deco_plush:'#d9a06b',hat:'#3f8cff',scarf:'#e8433f',star:'#ffbf00'};
+const COL={koro:'#ffc58a',moji:'#cdb79a',egg:'#ffc7d9',baby:'#ffe6b0',child:'#ffd79a',peta:'#d8c4a6',fuwa:'#fff0f5',niko:'#ffb25c',shizu:'#c98a5a',maru:'#ffd08a',goro:'#b9a58c',tsun:'#ff9a4d',itaz:'#a5825e',kame:'#a8d870',hoshi:'#fff3a6',poop:'#a86b3c',meal:'#4e9a3a',snack:'#ff7fa8',feast:'#e0503c',toy:'#2f9bff',sick:'#7a5cff',zzz:'#4a6cff',ribbon:'#ff4f93',deco_plant:'#4caf50',heart2:'#ff6f8e',gu:'#ffb38a',choki:'#ffb38a',pa:'#ffb38a',deco_clock:'#ff8a4c',deco_window:'#7cc4ff',deco_plush:'#d9a06b',hat:'#3f8cff',scarf:'#e8433f',star:'#ffbf00'};
 const CNAME={koro:'あかるい オレンジ',moji:'ベージュ（耳は 少し濃い茶色）',baby:'うすいクリーム色',child:'うすいオレンジ',peta:'ベージュ',fuwa:'白（耳の内側は ピンク）',niko:'みかん色',shizu:'こげ茶寄りの茶色',maru:'うすい黄土色（おなかは白）',goro:'グレーがかった茶色',tsun:'オレンジ（口もとと しっぽの先は白）',itaz:'茶色（目のまわりは こげ茶）',hoshi:'うすいレモン色'};
 
 /* ===== 内蔵ドット絵（画像がないときの かわり） ===== */
@@ -290,6 +290,7 @@ const FORMS=[
  ['goro','なまけぽて','大人。めんどくさがり。ナマケモノ。目のまわりに たれた もよう、ねむそう'],
  ['tsun','こんぽて','大人。ツンデレ。きつね。大きな とがった耳、口もとが白い'],
  ['itaz','たぬぽて','大人。いたずら好き。たぬき。目のまわりが こげ茶の マスク、にやり口'],
+ ['kame','かめぽて','大人。のんびりや。カメ。背中に 丸い甲羅、ねるときは 首を ひっこめる'],
  ['hoshi','ほしぽて','いちばん かわいい 特別な姿。Stravaの ポイントで「ほしのかけら」を3つ もらった うさぽて・にゃんぽてが 2日目に。頭に 小さな星、ほんのり光る'],
 ];
 const SLOTS=[
@@ -377,7 +378,7 @@ function adultForm(){
  if(t.snack>=5&&t.snack/Math.max(1,fed)>=0.4)return'maru';
  if(st.miss>=3)return'goro';
  if(st.form==='koro'){if(st.disc>=75)return'fuwa';if(t.play>=5)return'niko';if(t.quickOff>=1)return'shizu';return'goro'}
- if(st.disc>=50)return'tsun';if(t.wagIgnore>=2)return'itaz';return'goro';
+ if(st.disc>=50)return'tsun';if((t.cure||0)>=2)return'kame';if(t.wagIgnore>=2)return'itaz';return'goro';
 }
 function end(type){
  if(SIM){st.gone=true;st.endType=type;return}
@@ -474,7 +475,7 @@ function act(id){
  case'food':choose('なにを あげる？',['ごはん','おやつ'],i=>{mode='main';eat(i===1)});break;
  case'light':choose('でんき',['つける','けす'],i=>{mode='main';st.light=i===0;if(!st.light&&st.call==='light'){st.call=null;careBonus()}se('ok');save()});break;
  case'game':TK().play++;if(st.form==='baby')TK().babyPlay++;game={turn:0,catch:0};se('gameopen');janken();break;
- case'med':if(st.sick){st.sick--;if(!st.sick)careBonus();msg(st.sick?'もう1かい！':'なおった！',1500,null,st.sick?'no':'joy');se('ok')}else msg('げんきだよ',1300,null,'no');break;
+ case'med':if(st.sick){st.sick--;if(!st.sick){careBonus();TK().cure=(TK().cure||0)+1}msg(st.sick?'もう1かい！':'なおった！',1500,null,st.sick?'no':'joy');se('ok')}else msg('げんきだよ',1300,null,'no');break;
  case'flush':if(st.poop){st.poop=0;careBonus();msg('ピカピカ！',1300,null,'joy');se('ok')}else msg('きれいだよ',1300);break;
  case'stat':mode='stat';page=0;break;
  case'disc':if(st.call==='wag'){st.disc=Math.min(100,st.disc+25);st.call=null;careBonus();msg('しつけ せいこう！ わがままを はんせいしたよ',2400,null,'no');se('shitsuke')}else{st.hap=Math.max(0,st.hap-1);msg('わがままじゃ ないのに おこられた…しょぼん。',2400,null,'no');se('okori')}break;
@@ -956,7 +957,7 @@ document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-curre
 const T=$('#title');const start=()=>{wake();T.style.display='none';se('gameopen')};T.onclick=start;T.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')start()};
 
 /* ===== 同梱の画像（Geminiで作って 取りこみ済み） ===== */
-const BUNDLED=['koro_normal','koro_eat','koro_sleep','moji_normal','moji_eat','moji_sleep','bg','logo','card_frame','card_grad','card_leave','stamp_leave','stamp_grad','end_grad','end_grad2','end_leave','name_bg','icon_gift','maru_normal','maru_eat','maru_sleep','goro_normal','goro_eat','goro_sleep','tsun_normal','tsun_eat','tsun_sleep','itaz_normal','itaz_eat','itaz_sleep','hoshi_normal','hoshi_eat','hoshi_sleep','egg_normal','meal','snack','feast','toy','poop','sick','zzz','star','deco_plant','deco_clock','deco_window','deco_plush','baby_normal','baby_eat','baby_sleep','child_normal','child_eat','child_sleep','peta_normal','peta_eat','peta_sleep','fuwa_normal','fuwa_eat','fuwa_sleep','niko_normal','niko_eat','niko_sleep','shizu_normal','shizu_eat','shizu_sleep','icon_food','icon_light','icon_game','icon_med','icon_flush','icon_stat','icon_disc','icon_call'];
+const BUNDLED=['kame_normal','kame_eat','kame_sleep','koro_normal','koro_eat','koro_sleep','moji_normal','moji_eat','moji_sleep','bg','logo','card_frame','card_grad','card_leave','stamp_leave','stamp_grad','end_grad','end_grad2','end_leave','name_bg','icon_gift','maru_normal','maru_eat','maru_sleep','goro_normal','goro_eat','goro_sleep','tsun_normal','tsun_eat','tsun_sleep','itaz_normal','itaz_eat','itaz_sleep','hoshi_normal','hoshi_eat','hoshi_sleep','egg_normal','meal','snack','feast','toy','poop','sick','zzz','star','deco_plant','deco_clock','deco_window','deco_plush','baby_normal','baby_eat','baby_sleep','child_normal','child_eat','child_sleep','peta_normal','peta_eat','peta_sleep','fuwa_normal','fuwa_eat','fuwa_sleep','niko_normal','niko_eat','niko_sleep','shizu_normal','shizu_eat','shizu_sleep','icon_food','icon_light','icon_game','icon_med','icon_flush','icon_stat','icon_disc','icon_call'];
 for(const k of BUNDLED){const im=new Image();im.onload=()=>{if(skin[k])return;IMG[k]=im;renderIcons();renderSheets();renderSlots();renderDex();applyLogo();draw()};im.src='assets/'+k+'.png'}
 /* ===== 起動 ===== */
 if(IS_CLAUDE)document.body.classList.add('claude','dev');
