@@ -399,11 +399,15 @@ function step(d){
  if(st.gone)return;
  st.age++;
  if(st.form==='egg'){if(st.age>=1)evolve('baby');return}
- if(st.form==='baby'&&st.age>=30)evolve(TK().babyPlay>=1?'child':'peta');
- else if((st.form==='child'||st.form==='peta')&&st.age>=360)evolve(st.disc>=25?'koro':'moji');
- else if((st.form==='koro'||st.form==='moji')&&st.age>=1440)evolve(adultForm());
- else if((st.form==='fuwa'||st.form==='niko')&&st.age>=2880&&st.stars>=3&&st.miss<=2)evolve('hoshi');
- if(st.age>=4320&&!['egg','baby','child','peta','koro','moji'].includes(st.form)){end(st.miss<=6?'grad':'leave');return}
+ if(st.stg==null)st.stg={baby:0,child:30,peta:30,koro:360,moji:360}[st.form]??1440;
+ const since=st.age-st.stg,night=asleepAt(d);
+ let due=null;
+ if(st.form==='baby'&&st.age>=30)due=()=>evolve(TK().babyPlay>=1?'child':'peta');
+ else if((st.form==='child'||st.form==='peta')&&since>=330)due=()=>evolve(st.disc>=25?'koro':'moji');
+ else if((st.form==='koro'||st.form==='moji')&&since>=1080)due=()=>evolve(adultForm());
+ else if((st.form==='fuwa'||st.form==='niko')&&st.age>=2880&&since>=60&&st.stars>=3&&st.miss<=2)due=()=>evolve('hoshi');
+ if(due){if(night)st.evoSoon=true;else{st.evoSoon=false;due();st.stg=st.age}}
+ if(!night&&st.age>=4320&&st.age-st.stg>=60&&!['egg','baby','child','peta','koro','moji'].includes(st.form)){end(st.miss<=6?'grad':'leave');return}
  if(asleepAt(d)){
   if(st.light){st.call='light';if(++st.darkT===60)st.miss++}else{const nk=new Date(d-7*3600e3).toDateString();if(TK().nk!==nk){TK().nk=nk;if(st.darkT<=30)TK().quickOff++}st.darkT=0;st.call=null}
   return;
@@ -638,8 +642,8 @@ function draw(){
   return;
  }
  if(sl||!st.light){
-  if(!st.light){g.fillStyle=PX;g.fillRect(0,0,240,160);if(sl)drawItem('zzz',180,14+b*4,32,BG);return}
-  drawChar(f,'sleep',80,70,false);drawItem('zzz',180,14+b*4,32);return;
+  if(!st.light){g.fillStyle=PX;g.fillRect(0,0,240,160);if(sl)drawItem('zzz',180,14+b*4,32,BG);if(sl&&st.evoSoon){bar.style.display='block';bar.textContent='…なんだか ようすが へん。あしたの あさ 何かが おきるかも…';for(const[px,py]of[[100,70],[130,86]])drawItem('star',px,py+(b?3:0),10)}return}
+  drawChar(f,'sleep',80,70,false);drawItem('zzz',180,14+b*4,32);if(st.evoSoon){for(const[px,py]of[[60,96],[164,90],[70,130],[160,126]])drawItem('star',px,py+(b?3:0),12);bar.style.display='block';bar.textContent='…なんだか ようすが へん。あしたの あさ 何かが おきるかも…'}return;
  }
  if(f==='egg'){drawChar('egg',b?'normal2':'normal1',80,70,false);return}
  petX=x;const jp=(Date.now()-jumpT)/700;if(jp<1){drawChar(f,'joy',x,70-Math.round(Math.sin(Math.PI*jp)*24),dir>0)}else drawChar(f,b?'normal2':'normal1',x,70+b*3,dir>0);
