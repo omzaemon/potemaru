@@ -476,7 +476,7 @@ function act(id){
  case'med':if(st.sick){st.sick--;msg(st.sick?'もう1かい！':'なおった！',1500,null,st.sick?'no':'joy');se('ok')}else msg('げんきだよ',1300,null,'no');break;
  case'flush':if(st.poop){st.poop=0;msg('ピカピカ！',1300,null,'joy');se('ok')}else msg('きれいだよ',1300);break;
  case'stat':mode='stat';page=0;break;
- case'disc':if(st.call==='wag'){st.disc=Math.min(100,st.disc+25);st.call=null;msg('しゅん…',1500,null,'no');se('shitsuke')}else{st.hap=Math.max(0,st.hap-1);msg('えっ？',1300,null,'no');se('okori')}break;
+ case'disc':if(st.call==='wag'){st.disc=Math.min(100,st.disc+25);st.call=null;msg(`しつけ せいこう！ わがままを はんせいしたよ（しつけ ${st.disc}）`,2400,null,'no');se('shitsuke')}else{st.hap=Math.max(0,st.hap-1);msg('わがままじゃ ないのに おこられた…（ごきげん ダウン）',2400,null,'no');se('okori')}break;
  }
  save();
 }
