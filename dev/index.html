@@ -199,7 +199,7 @@ pre{white-space:pre-wrap;background:rgba(0,0,0,.25);padding:10px;border-radius:1
  </div>
  <div class="card devonly">
   <p style="margin:0 0 8px">テスト・リセット</p>
-  <div class="seg"><button class="pill" id="ff">1時間すすめる</button><button class="pill" id="rs">はじめから</button><button class="pill" id="pv">つうちの よてい</button></div>
+  <div class="seg"><button class="pill" id="ff">1時間すすめる</button><button class="pill" id="rs">はじめから</button><button class="pill" id="pv">つうちの よてい</button><button class="pill" id="pt">テスト通知（1分後）</button></div>
   <pre id="pvOut" style="white-space:pre-wrap;font-size:13px;margin:8px 0 0"></pre>
   <p style="font-size:13px;opacity:.75;margin:10px 0 0">そだてている データは この端末の ブラウザに 保存。画像の さしかえは どの端末でも 共通。</p>
  </div>
@@ -918,6 +918,15 @@ const spdL=()=>{try{$('#spd').textContent='スピード ×'+(+localStorage.getIt
 $('#spd').onclick=()=>{const c=+localStorage.getItem('dev-speed')||1,n=c===1?3:c===3?10:1;localStorage.setItem('dev-speed',n);spdL()};
 $('#qPts').addEventListener('click',()=>{if(!window.DEVAPP)return;const v=prompt('ポイントを いくつに しますか？',st.pts);if(v==null)return;const n=Math.max(0,Math.min(9999,Math.floor(+v)));if(isNaN(n))return;st.pts=n;save();draw();renderRun()});
 if(window.DEVAPP)$('#qPts').style.cursor='pointer';
+$('#pt').onclick=async()=>{
+ const o=$('#pvOut');
+ if(!window.Notification){o.textContent='このブラウザは 通知に たいおうしていません（iPhoneは ホーム画面に追加してから）';return}
+ if(Notification.permission!=='granted'){try{if(window.potemaruPush)await window.potemaruPush.Notifications.requestPermission();else await Notification.requestPermission()}catch(e){}}
+ if(Notification.permission!=='granted'){o.textContent='通知が 許可されていません';return}
+ try{if(window.potemaruPush)await window.potemaruPush.login(window.potemaruUid())}catch(e){}
+ lastSched='';const ev=JSON.stringify([{at:Date.now()+70000,m:'テスト通知だよ！ ぽてまるから とどいたら せいこう'}]);
+ try{const r=await fetch(RELAY+'?notify='+encodeURIComponent(window.potemaruUid())+'&ev='+encodeURIComponent(ev)).then(r=>r.json());o.textContent=r.ok?'よやく しました（1分後に とどきます。アプリを とじて まってね）':'しっぱい：'+JSON.stringify(r)}catch(e){o.textContent='よやくを おくりました（1分後）'}
+};
 $('#pv').onclick=()=>{const l=predict(12);$('#pvOut').textContent=l.length?l.map(e=>new Date(e.at).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+'　'+e.m).join('\n'):'12時間いないの よていは なし'};
 $('#ff2').onclick=()=>{wake();const s0=st.evoQ;live=false;st.t-=3600000;catchUp();draw();if(st.evoQ&&mode==='main')playEvo()};
 let armed=0;
