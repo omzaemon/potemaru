@@ -94,7 +94,7 @@ h2{font-size:24px;line-height:1.1;margin:0 0 12px;font-weight:400}
  <div class="ctl">
   <div class="btns"><button class="bt" id="bA" aria-label="ひだりへ えらぶ"><img src="assets/btn_l.png" alt=""></button><button class="bt" id="bB" aria-label="けってい"><img src="assets/btn_ok.png" alt=""></button><button class="bt" id="bC" aria-label="みぎへ えらぶ"><img src="assets/btn_r.png" alt=""></button></div>
   <button class="giftb" id="giftB" aria-expanded="false"><img id="giftIco" alt=""><span>プレゼント</span></button>
-  <div class="devonly" style="text-align:center;margin-top:8px"><button class="pill" id="ff2">⏩ 1時間すすめる</button></div>
+  <div class="devonly" style="text-align:center;margin-top:8px"><button class="pill" id="ff2">⏩ 1時間すすめる</button> <button class="pill" id="spd">スピード ×1</button></div>
  </div>
 </section>
 
@@ -404,8 +404,10 @@ function step(d){
  st.zeroT=st.hun===0?st.zeroT+1:0;
  if(st.zeroT>=720||st.sickT>=720||st.miss>=16)end('leave');
 }
+let lastCU=0;
 function catchUp(){
  const now=Date.now();
+ if(window.DEVAPP){const sp=+localStorage.getItem('dev-speed')||1;if(sp>1&&lastCU&&now-lastCU<60000)st.t-=(now-lastCU)*(sp-1);lastCU=now}
  if(now-st.t>7*864e5)st.t=now-7*864e5;
  live=now-st.t<180000;
  while(st.t+60000<=now){if(st.form!=='egg'&&!st.name&&!st.gone){st.t=now;break}st.t+=60000;step(new Date(st.t))}
@@ -860,6 +862,8 @@ $('#slots').addEventListener('change',async e=>{
  }catch(x){inp.parentElement.firstChild.textContent='しっぱい';$('#upNote').textContent='アップロードに しっぱいしました：'+String(x&&(x.message||x.code)||x).slice(0,80)}
 });
 $('#ff').onclick=()=>{wake();st.t-=3600000;catchUp();draw();go('care')};
+const spdL=()=>{try{$('#spd').textContent='スピード ×'+(+localStorage.getItem('dev-speed')||1)}catch(e){}};spdL();
+$('#spd').onclick=()=>{const c=+localStorage.getItem('dev-speed')||1,n=c===1?3:c===3?10:1;localStorage.setItem('dev-speed',n);spdL()};
 $('#ff2').onclick=()=>{wake();const s0=st.evoQ;live=false;st.t-=3600000;catchUp();draw();if(st.evoQ&&mode==='main')playEvo()};
 let armed=0;
 $('#rs').onclick=e=>{
