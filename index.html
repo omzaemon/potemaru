@@ -614,7 +614,7 @@ function draw(){
    const e=Date.now()-msgStart,wx=250-e/1300*110;
    drawChar(f,e<1400?'normal1':'joy',80,70+(e>=1400&&Math.floor(e/160)%2?-3:0),false);
    for(let i=0;i<fxN;i++){const px=196,py=124-i*34;if(px<wx)drawItem('poop',px,py,32)}
-   if(e<1400){const wi=IMG['fx_wave'+(1+Math.min(2,Math.floor(e/467)))];if(wi){const w=80,h=w*wi.height/wi.width;g.drawImage(wi,wx-10,158-h,w,h)}else{g.fillStyle='rgba(120,190,255,.55)';g.fillRect(wx,96,40,64)}}
+   if(e<1400){const wi=IMG['fx_wave'+(1+Math.min(2,Math.floor(e/467)))];if(wi){const w=80,h=w*wi.height/wi.width;g.save();g.translate(wx-10+w,158-h);g.scale(-1,1);g.drawImage(wi,0,0,w,h);g.restore()}else{g.fillStyle='rgba(120,190,255,.55)';g.fillRect(wx,96,40,64)}}
    else{bar.textContent='ピカピカ！';const t=Math.floor(e/180)%2;for(const[px,py]of[[176,104],[206,126],[184,142],[30,110]])drawItem('star',px,py+(t?3:0),14)}
    return;
   }
