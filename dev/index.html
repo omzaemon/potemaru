@@ -476,6 +476,7 @@ const hearts=n=>'♥'.repeat(n)+'♡'.repeat(4-n);
 
 function act(id){
  if(st.gone)return;
+ if(!st.light&&id!=='light'&&st.form!=='egg'){se('okori');msg('まっくらで なにも できないよ。でんきを つけてね',1800,null,'sleep');return}
  se('sousa');
  const sl=asleepAt(new Date());
  if(st.form==='egg'&&id!=='stat')return msg('まだ たまごだよ',1300);
@@ -780,7 +781,7 @@ function doGift(ri){wake();const r=REW[ri];if(st.gone)return;if(st.form==='egg')
  if(r.deco){st.owned.push(r.k);st.decoOn.push(r.k);st.hap=Math.min(4,st.hap+1);clearNeed(1);save();se('bonus');go('care');msg(r.n+'を かざった！',2000,null,'joy');renderRun();return}
  const [t,it,pose]=r.f();clearNeed(1);save();se('bonus');go('care');msg(t,2000,it,pose);renderRun()}
 let gcur=0;
-function openGift(){if(st.gone||mode==='name')return;dlg=null;game=null;msgExtra=null;mode='gift';gcur=0;se('gameopen');draw();$('.stage').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function openGift(){if(st.gone||mode==='name')return;if(!st.light&&st.form!=='egg'){se('okori');msg('まっくらで なにも できないよ。でんきを つけてね',1800,null,'sleep');draw();return}dlg=null;game=null;msgExtra=null;mode='gift';gcur=0;se('gameopen');draw();$('.stage').scrollIntoView({behavior:'smooth',block:'nearest'})}
 $('#giftB').onclick=()=>{wake();if(mode==='gift'){mode='main';draw();return}openGift()};
 
 /* ===== アルバム（育てた子カード） ===== */
