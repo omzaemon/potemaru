@@ -923,7 +923,7 @@ $('#pt').onclick=async()=>{
  if(!window.Notification){o.textContent='このブラウザは 通知に たいおうしていません（iPhoneは ホーム画面に追加してから）';return}
  if(Notification.permission!=='granted'){try{if(window.potemaruPush)await window.potemaruPush.Notifications.requestPermission();else await Notification.requestPermission()}catch(e){}}
  if(Notification.permission!=='granted'){o.textContent='通知が 許可されていません';return}
- try{if(window.potemaruPush)await window.potemaruPush.login(window.potemaruUid())}catch(e){}
+ try{if(window.potemaruPush)await window.potemaruPush.login(window.potemaruUid().replace(/-dev$/,''))}catch(e){}
  lastSched='';const ev=JSON.stringify([{at:Date.now()+70000,m:'テスト通知だよ！ ぽてまるから とどいたら せいこう'}]);
  try{const r=await fetch(RELAY+'?notify='+encodeURIComponent(window.potemaruUid())+'&ev='+encodeURIComponent(ev)).then(r=>r.json());o.textContent=r.ok?'よやく しました（1分後に とどきます。アプリを とじて まってね）':'しっぱい：'+JSON.stringify(r)}catch(e){o.textContent='よやくを おくりました（1分後）'}
 };
@@ -975,7 +975,7 @@ window.OneSignalDeferred=window.OneSignalDeferred||[];
 OneSignalDeferred.push(async function(OneSignal){
  try{
   await OneSignal.init({appId:"f0be2a58-d40a-4f91-9f3d-dcf711ded7be",serviceWorkerPath:"potemaru/OneSignalSDKWorker.js",serviceWorkerUpdaterPath:"potemaru/OneSignalSDKWorker.js",serviceWorkerParam:{scope:"/potemaru/"}});
-  if(window.potemaruUid)await OneSignal.login(window.potemaruUid());
+  if(window.potemaruUid)await OneSignal.login(window.potemaruUid().replace(/-dev$/,''));
   window.potemaruPush=OneSignal;
  }catch(e){console.log('push init',e)}
 });
