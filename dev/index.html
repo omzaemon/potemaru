@@ -240,7 +240,8 @@ pre{white-space:pre-wrap;background:rgba(0,0,0,.25);padding:10px;border-radius:1
  <div class="card"><p style="margin:0 0 4px">おひっこし</p><p style="font-size:13px;opacity:.75;margin:0 0 8px">きしゅへんこうの ときに、ぽてまるを あたらしい スマホへ つれていけます。コードを つくると、この スマホの 子は おひっこしの じゅんびに 入ります。</p>
   <div class="seg"><button class="pill" id="mvOut">ひっこしコードを つくる</button><button class="pill" id="mvIn">コードで うけとる</button></div>
   <div id="mvBox" style="margin-top:8px"></div></div>
- <div class="card"><p style="margin:0 0 8px">おと</p><div class="seg"><button class="pill" id="sOn">あり</button><button class="pill" id="sOff">なし</button></div></div>
+ <div class="card"><p style="margin:0 0 8px">おと</p><div class="seg"><button class="pill" id="sOn">あり</button><button class="pill" id="sOff">なし</button></div>
+  <p style="margin:12px 0 8px">BGM <small style="opacity:.7">（ひるの きょく・よるの きょく）</small></p><div class="seg"><button class="pill" id="bOn">あり</button><button class="pill" id="bOff">なし</button></div></div>
  <div class="card devonly">
   <h2 style="font-size:19px">画像の さしかえ</h2>
   <p class="prog" id="slotProg"></p>
@@ -960,6 +961,18 @@ function renderDex(){
 }
 
 /* ===== せってい ===== */
+const BGM={day:new Audio('assets/bgm_day.mp3'),night:new Audio('assets/bgm_night.mp3')};
+for(const a of Object.values(BGM)){a.loop=true;a.volume=.35;a.preload='none'}
+let bgmCur=null,bgmReady=false;
+function bgmTick(){
+ const want=cfg.bgm!==false&&bgmReady&&!document.hidden?(nightAt(new Date())||(st&&st.form==='egg'&&hourOf(new Date())>=21)||(hourOf(new Date())<7)?'night':'day'):null;
+ if(want===bgmCur)return;
+ if(bgmCur)BGM[bgmCur].pause();
+ bgmCur=want;if(want){const a=BGM[want];a.currentTime=0;a.play().catch(()=>{bgmCur=null})}
+}
+function setBgm(v){cfg.bgm=v;$('#bOn').setAttribute('aria-pressed',v);$('#bOff').setAttribute('aria-pressed',!v);save();bgmTick()}
+$('#bOn').onclick=()=>{bgmReady=true;setBgm(true)};$('#bOff').onclick=()=>setBgm(false);
+document.addEventListener('visibilitychange',bgmTick);setInterval(bgmTick,30000);
 function setSnd(v){cfg.snd=v;$('#sOn').setAttribute('aria-pressed',v);$('#sOff').setAttribute('aria-pressed',!v);save()}
 $('#sOn').onclick=()=>{wake();setSnd(true);se('ok')};$('#sOff').onclick=()=>setSnd(false);
 $('#cpy').onclick=async e=>{try{await navigator.clipboard.writeText($('#prompt').textContent);e.target.textContent='コピーしました'}catch(x){e.target.textContent='長押しで コピーしてください'}setTimeout(()=>e.target.textContent='コピー',2000)};
@@ -1090,7 +1103,7 @@ function tabIcons(v){document.querySelectorAll('nav button').forEach(b=>{const i
 function go(v){tabIcons(v);document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v===v));if(v==='care')draw();if(v==='dex')renderDex();if(v==='run')renderRun()}
 document.querySelectorAll('nav button').forEach(b=>{b.setAttribute('aria-current','');b.onclick=()=>go(b.dataset.v)});
 document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v==='care'));
-const T=$('#title');const start=()=>{wake();T.style.display='none';se('gameopen')};T.onclick=start;T.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')start()};
+const T=$('#title');const start=()=>{wake();T.style.display='none';se('gameopen');bgmReady=true;bgmTick()};T.onclick=start;T.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')start()};
 
 /* ===== 同梱の画像（Geminiで作って 取りこみ済み） ===== */
 const BUNDLED=['fukuro_normal','fukuro_eat','fukuro_sleep','fx_wave1','fx_wave2','fx_wave3','fx_spark1','fx_spark2','fx_spark3','inu_normal','inu_eat','inu_sleep','kame_normal','kame_eat','kame_sleep','koro_normal','koro_eat','koro_sleep','moji_normal','moji_eat','moji_sleep','bg','logo','card_frame','card_grad','card_leave','stamp_leave','stamp_grad','end_grad','end_grad2','end_leave','name_bg','icon_gift','maru_normal','maru_eat','maru_sleep','goro_normal','goro_eat','goro_sleep','tsun_normal','tsun_eat','tsun_sleep','itaz_normal','itaz_eat','itaz_sleep','hoshi_normal','hoshi_eat','hoshi_sleep','egg_normal','meal','snack','feast','toy','poop','sick','zzz','star','deco_plant','deco_clock','deco_window','deco_plush','baby_normal','baby_eat','baby_sleep','child_normal','child_eat','child_sleep','peta_normal','peta_eat','peta_sleep','fuwa_normal','fuwa_eat','fuwa_sleep','niko_normal','niko_eat','niko_sleep','shizu_normal','shizu_eat','shizu_sleep','icon_food','icon_light','icon_game','icon_med','icon_flush','icon_stat','icon_disc','icon_call'];
@@ -1099,7 +1112,7 @@ for(const k of BUNDLED){const im=new Image();im.onload=()=>{if(skin[k])return;IM
 if(IS_CLAUDE)document.body.classList.add('claude','dev');
 try{if(new URLSearchParams(location.search).has('dev'))localStorage.setItem('potemaru-devmode','1');if(window.DEVAPP||localStorage.getItem('potemaru-devmode'))document.body.classList.add('dev')}catch(e){}
 setInterval(()=>{if(!$('#v-run').hidden)renderRun()},30000);
-setSnd(cfg.snd);renderIcons();
+setSnd(cfg.snd);setBgm(cfg.bgm!==false);renderIcons();
 if(window.DEVAPP&&!st.dev99){st.pts+=99;st.dev99=1;save()}
 if(window.DEVAPP&&!cfg.seedAll){const AD=['fuwa','niko','shizu','maru','goro','tsun','itaz','kame','inu','hoshi'],MJ=['tsun','itaz','kame','inu'];let g=1;const now=Date.now();album.length=0;
  for(const f of AD)for(const t of['grad','leave']){const young=MJ.includes(f)?['peta','moji']:['child','koro'];const path=['egg','baby',...young,...(f==='hoshi'?['niko','hoshi']:[f])];const born=now-(30-g)*864e5;
