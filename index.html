@@ -143,7 +143,7 @@ details.card summary{cursor:pointer;font-size:17px}
 </style>
 <section class="view" id="v-run">
  <div id="wMain">
- <h3 class="wh"><img class="ic16" src="assets/w_drop.png" alt="">おみずを のもう！ <small>(目標 1.5L / 6はい)</small></h3>
+ <h3 class="wh"><img class="ic16" src="assets/w_drop.png" alt="">おみずを のもう！ <small>(目標 2L / 8はい)</small></h3>
  <div class="wcards">
   <button class="wc" data-w="250"><img class="wi" src="assets/w_cup.png" alt=""><span><b>コップ</b><small>250ml</small></span><i>+2pt</i></button>
   <button class="wc" data-w="500"><img class="wi" src="assets/w_bottle.png" alt=""><span><b>ボトル</b><small>500ml</small></span><i>+4pt</i></button>
@@ -169,7 +169,7 @@ details.card summary{cursor:pointer;font-size:17px}
    <div><span>コップ1杯（250ml）</span><b>2pt</b></div>
    <div><span>ボトル（500ml）</span><b>4pt</b></div>
    <div><span>つぎの きろくまで</span><b>30ぷん</b></div>
-   <div><span>1日 1.5L たっせい</span><b>+5pt</b></div>
+   <div><span>1日 2L たっせい</span><b>+5pt</b></div>
    <div><span>れんぞく たっせい</span><b>+日数pt（最大5）</b></div>
    <div><span>1日の じょうげん</span><b>25pt</b></div>
    <div><span>きろく するたびに ごきげん</span><b>+1</b></div>
@@ -753,7 +753,7 @@ function devId(){try{const c=JSON.parse(localStorage.getItem('omz-cfg')||'{}');i
  let d=null;try{d=localStorage.getItem('potemaru-dev')}catch(e){}
  if(!d){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';d=Array.from(crypto.getRandomValues(new Uint8Array(28)),b=>A[b%62]).join('');try{localStorage.setItem('potemaru-dev',d)}catch(e){}}
  return d}
-const WKEY=PFX+'potemaru-water',WGOAL=1500,WCAP=25,WUNLOCK=5000,WCD=30*60000;
+const WKEY=PFX+'potemaru-water',WGOAL=2000,WCAP=25,WUNLOCK=5000,WCD=30*60000;
 let W={days:{},last:0,total:0,streak:{d:'',n:0}};
 try{W=Object.assign(W,JSON.parse(localStorage.getItem(WKEY))||{})}catch(e){}
 const saveW=()=>{if(window.__noSave)return;try{localStorage.setItem(WKEY,JSON.stringify(W))}catch(e){}};
@@ -801,7 +801,7 @@ function renderCal(){
  const D=W.days[calSel]||{cups:0,ml:0,goal:false,n:{}},dt=new Date(calSel+'T12:00:00'),wn='日月火水木金土'[dt.getDay()],N=D.n||{};
  const parts=[['cup','コップ',250],['bottle','ボトル',500]].map(x=>[x[0],x[1],x[2],(N[x[0]]||0)+(x[0]==='bottle'?(N.gabu||0):0)]).filter(x=>x[3]).map(x=>`${x[1]} ×${x[3]} (${x[3]*x[2]}ml)`);if(D.late)parts.push(`漏れ記録 (${D.late}ml)`);
  const sk=D.goal?streakAt(calSel):0;
- $('#calInfo').innerHTML=`<div class="h"><b style="font-weight:400">${dt.getMonth()+1}月${dt.getDate()}日(${wn}) のきろく</b><b style="font-weight:400">${D.goal?'★':''}${(D.ml/1000).toFixed(2)}L (${D.cups}はい)</b></div>${parts.length?parts.join(' ／ '):'きろく なし'}<br>${sk?`<span class="sk">連続達成：${sk}日目！</span>`:''}${D.goal?'目標 1.5L 達成！ うるおい まんたん':D.ml?`目標 1.5L まで あと ${Math.ceil((WGOAL-D.ml)/250)}ぱい！(${WGOAL-D.ml}ml)`:''}`;
+ $('#calInfo').innerHTML=`<div class="h"><b style="font-weight:400">${dt.getMonth()+1}月${dt.getDate()}日(${wn}) のきろく</b><b style="font-weight:400">${D.goal?'★':''}${(D.ml/1000).toFixed(2)}L (${D.cups}はい)</b></div>${parts.length?parts.join(' ／ '):'きろく なし'}<br>${sk?`<span class="sk">連続達成：${sk}日目！</span>`:''}${D.goal?'目標 ${WGOAL/1000}L 達成！ うるおい まんたん':D.ml?`目標 ${WGOAL/1000}L まで あと ${Math.ceil((WGOAL-D.ml)/250)}ぱい！(${WGOAL-D.ml}ml)`:''}`;
 }
 $('#calOpen').onclick=()=>{$('#wMain').hidden=true;$('#wMain2').hidden=true;$('#wCalView').hidden=false;calSel=dayOf(new Date());renderCal();$('#wCalView').scrollIntoView({behavior:'smooth',block:'start'})};
 $('#calBack').onclick=()=>{$('#wMain').hidden=false;$('#wMain2').hidden=false;$('#wCalView').hidden=true};
