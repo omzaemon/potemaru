@@ -130,7 +130,7 @@ h2{font-size:24px;line-height:1.1;margin:0 0 12px;font-weight:400}
    <div><span>ポイントで ごちそう・おもちゃ・おへやの かざりを プレゼント</span><b>お世話が らくに</b></div>
    <div><span>ほしのかけら 3つで いちばん かわいい すがたに</span><b>Strava連携 限定</b></div>
   </div>
-  <p style="font-size:13px;opacity:.75;margin:10px 0 0">たまごが うまれた後の きろくだけ、1つにつき1回 カウント。さかのぼるのは 最大7日。</p>
+  <p style="font-size:13px;opacity:.75;margin:10px 0 0">たまごが うまれた後の きろくだけ、1つにつき1回 カウント。さかのぼるのは 最大3日。</p>
  </div>
  <div class="card"><h2 style="font-size:19px">さいきん もらった きろく</h2><ul class="log" id="log"></ul></div>
 </section>
@@ -283,7 +283,7 @@ const FORMS=[
  ['goro','なまけぽて','大人。めんどくさがり。ナマケモノ。目のまわりに たれた もよう、ねむそう'],
  ['tsun','こんぽて','大人。ツンデレ。きつね。大きな とがった耳、口もとが白い'],
  ['itaz','たぬぽて','大人。いたずら好き。たぬき。目のまわりが こげ茶の マスク、にやり口'],
- ['hoshi','ほしぽて','いちばん かわいい 特別な姿。Stravaの ポイントで「ほしのかけら」を3つ もらった うさぽて・にゃんぽてが 4日目に。頭に 小さな星、ほんのり光る'],
+ ['hoshi','ほしぽて','いちばん かわいい 特別な姿。Stravaの ポイントで「ほしのかけら」を3つ もらった うさぽて・にゃんぽてが 2日目に。頭に 小さな星、ほんのり光る'],
 ];
 const SLOTS=[
  {k:'egg_normal',grp:'キャラ',n:'たまご',sz:'256×256',d:'もようのある まるいたまご（ゆれは プログラムで つけます）'},
@@ -366,8 +366,8 @@ function evolve(f){if(!live&&f!=='baby'){st.evoQ={from:(st.evoQ&&st.evoQ.from)||
 function adultForm(){
  const t=TK(),fed=t.meal+t.snack;
  if(t.snack>=5&&t.snack/Math.max(1,fed)>=0.4)return'maru';
- if(st.miss>=4)return'goro';
- if(st.form==='koro'){if(st.disc>=75)return'fuwa';if(t.play>=8)return'niko';if(t.quickOff>=2)return'shizu';return'goro'}
+ if(st.miss>=3)return'goro';
+ if(st.form==='koro'){if(st.disc>=75)return'fuwa';if(t.play>=5)return'niko';if(t.quickOff>=1)return'shizu';return'goro'}
  if(st.disc>=50)return'tsun';if(t.wagIgnore>=2)return'itaz';return'goro';
 }
 function end(type){
@@ -379,11 +379,11 @@ function step(d){
  if(st.gone)return;
  st.age++;
  if(st.form==='egg'){if(st.age>=1)evolve('baby');return}
- if(st.form==='baby'&&st.age>=60)evolve(TK().babyPlay>=1?'child':'peta');
- else if((st.form==='child'||st.form==='peta')&&st.age>=1500)evolve(st.disc>=25?'koro':'moji');
- else if((st.form==='koro'||st.form==='moji')&&st.age>=4320)evolve(adultForm());
- else if((st.form==='fuwa'||st.form==='niko')&&st.age>=5760&&st.stars>=3&&st.miss<=2)evolve('hoshi');
- if(st.age>=10080&&!['egg','baby','child','peta','koro','moji'].includes(st.form)){end(st.miss<=8?'grad':'leave');return}
+ if(st.form==='baby'&&st.age>=30)evolve(TK().babyPlay>=1?'child':'peta');
+ else if((st.form==='child'||st.form==='peta')&&st.age>=360)evolve(st.disc>=25?'koro':'moji');
+ else if((st.form==='koro'||st.form==='moji')&&st.age>=1440)evolve(adultForm());
+ else if((st.form==='fuwa'||st.form==='niko')&&st.age>=2880&&st.stars>=3&&st.miss<=2)evolve('hoshi');
+ if(st.age>=4320&&!['egg','baby','child','peta','koro','moji'].includes(st.form)){end(st.miss<=6?'grad':'leave');return}
  if(asleepAt(d)){
   if(st.light){st.call='light';if(++st.darkT===60)st.miss++}else{const nk=new Date(d-7*3600e3).toDateString();if(TK().nk!==nk){TK().nk=nk;if(st.darkT<=30)TK().quickOff++}st.darkT=0;st.call=null}
   return;
@@ -399,10 +399,10 @@ function step(d){
  const need=st.hun===0||st.hap===0;
  if(need&&st.call!=='need'){st.call='need';st.callT=0}
  if(!need&&st.call==='need')st.call=null;
- if(!st.call&&st.form!=='baby'&&Math.random()<1/500){st.call='wag';st.callT=0}
+ if(!st.call&&st.form!=='baby'&&Math.random()<1/200){st.call='wag';st.callT=0}
  if(st.call){if(++st.callT===60){if(st.call==='need')st.miss++;else{TK().wagIgnore++;st.call=null}}}
  st.zeroT=st.hun===0?st.zeroT+1:0;
- if(st.zeroT>=720||st.sickT>=720||st.miss>=16)end('leave');
+ if(st.zeroT>=720||st.sickT>=720||st.miss>=12)end('leave');
 }
 let lastCU=0;
 function catchUp(){
