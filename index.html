@@ -444,7 +444,8 @@ function drawItem(k,x,y,sz,col){if(IMG[k]&&!col){g.drawImage(IMG[k],x,y,sz,sz);r
 /* ===== 画面モード ===== */
 let mode='main',sel=-1,page=0,game=null,msgEnd=0,msgExtra=null,msgPose='normal1',fr=0,x=60,dir=1,prevCall=null,dlg=null;
 let msgStart=0;
-let evoFrom='',evoMsg='';
+let evoFrom='',evoMsg='',jumpT=0,petX=80;
+cv.addEventListener('pointerdown',e=>{if(mode!=='main'||!st||st.gone||st.form==='egg'||!st.light||asleepAt(new Date()))return;const r=cv.getBoundingClientRect(),lx=(e.clientX-r.left)*240/r.width,ly=(e.clientY-r.top)*160/r.height;if(Math.abs(lx-(petX+40))<34&&ly>50&&Date.now()-jumpT>700){jumpT=Date.now();wake();se('sousa');draw()}});
 function playEvo(){const q=st.evoQ;st.evoQ=null;save();if(!q||st.gone)return;evoFrom=q.from;evoMsg=(st.name?st.name+'が ':'')+NAME[q.to]+'に なった！';msg('…おや？ ようすが…',5200,null,'evo');se('henshin')}
 setInterval(()=>{if(st&&st.evoQ&&mode==='main'&&$('#title').style.display==='none'&&!document.hidden){playEvo();draw()}},500);
 function msg(t,ms,extra,pose){mode='msg';msgStart=Date.now();msgEnd=Date.now()+ms;bar.textContent=t;bar.style.display='block';msgExtra=extra||null;msgPose=pose||'normal1'}
@@ -601,7 +602,7 @@ function draw(){
   drawChar(f,'sleep',80,70,false);drawItem('zzz',180,14+b*4,32);return;
  }
  if(f==='egg'){drawChar('egg',b?'normal2':'normal1',80,70,false);return}
- drawChar(f,b?'normal2':'normal1',x,70+b*3,dir>0);
+ petX=x;const jp=(Date.now()-jumpT)/700;if(jp<1){drawChar(f,'joy',x,70-Math.round(Math.sin(Math.PI*jp)*24),dir>0)}else drawChar(f,b?'normal2':'normal1',x,70+b*3,dir>0);
  for(let i=0;i<st.poop;i++)drawItem('poop',196,124-i*34,32);
  if(st.sick)drawItem('sick',6,6,28);
 }
@@ -893,7 +894,7 @@ setSnd(cfg.snd);renderIcons();
 if(window.DEVAPP&&!st.dev99){st.pts+=99;st.dev99=1;save()}
 catchUp();draw();renderRun();renderDex();renderSlots();renderSheets();
 setInterval(loop,600);
-setInterval(()=>{if((mode==='msg'&&msgPose==='evo')||mode==='msg'||mode==='janres'||mode==='jk')draw()},110);
+setInterval(()=>{if(Date.now()-jumpT<800||(mode==='msg'&&msgPose==='evo')||mode==='msg'||mode==='janres'||mode==='jk')draw()},110);
 document.querySelector('.scr').addEventListener('click',e=>{if(mode!=='jk')return;wake();const r=e.currentTarget.getBoundingClientRect();jkPick(e.clientX-r.left<r.width/2?0:1);draw()});
 if(window.claude&&claude.use){
  mcpP=claude.use('mcp').catch(()=>null);
