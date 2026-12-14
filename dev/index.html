@@ -1028,6 +1028,10 @@ try{if(new URLSearchParams(location.search).has('dev'))localStorage.setItem('pot
 if(!IS_CLAUDE){const auto=()=>{if(Date.now()-lastRelay>10*60e3)relaySync(true).then(()=>{renderRun();draw()}).catch(()=>{})};setTimeout(auto,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')auto()})}
 setSnd(cfg.snd);renderIcons();
 if(window.DEVAPP&&!st.dev99){st.pts+=99;st.dev99=1;save()}
+if(window.DEVAPP&&!cfg.seedAll){const AD=['fuwa','niko','shizu','maru','goro','tsun','itaz','kame','inu','hoshi'],MJ=['tsun','itaz','kame','inu'];let g=1;const now=Date.now();album.length=0;
+ for(const f of AD)for(const t of['grad','leave']){const young=MJ.includes(f)?['peta','moji']:['child','koro'];const path=['egg','baby',...young,...(f==='hoshi'?['niko','hoshi']:[f])];const born=now-(30-g)*864e5;
+  album.push({id:`seed${g}`,gen:g,name:NAMEIDEA[g%NAMEIDEA.length],form:f,path,born,endAt:born+3*864e5,days:3,wt:8+g%7,km:Math.round((g*3.7)%40*10)/10,miss:t==='grad'?1:12,gifts:g%6,endType:t});g++}
+ saveAlbum();ALLF.forEach(f=>dex.add(f));if((st.gen||1)<g)st.gen=g;cfg.seedAll=1;save()}
 catchUp();draw();renderRun();try{wireMove()}catch(e){}renderDex();renderSlots();renderSheets();
 setInterval(loop,600);
 setInterval(()=>{if(Date.now()-jumpT<800||(mode==='msg'&&(msgPose==='evo'||msgPose==='flush'||msgPose==='cure'))||mode==='msg'||mode==='janres'||mode==='jk')draw()},110);
