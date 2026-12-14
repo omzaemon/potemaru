@@ -76,9 +76,21 @@ h2{font-size:24px;line-height:1.1;margin:0 0 12px;font-weight:400}
 .win .jk button{display:grid;place-items:center;gap:2px;min-height:84px;border:2px solid var(--px);border-radius:14px;background:#fff7ec;color:var(--px);font-size:15px}
 .win .jk button.cur{background:var(--acc)}
 .win .jk img{width:44px;height:44px;image-rendering:pixelated}
-.wbar{height:12px;border-radius:6px;background:var(--lcd);margin:12px 4px 0;overflow:hidden}.wbar div{height:100%;width:0;background:#7cc7f0;transition:width .3s}
-.wbtns{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}.wbtns button{display:flex;flex-direction:column;align-items:center;line-height:1.2}.wbtns small{font-size:12px;opacity:.8}.wbtns button.dim{opacity:.45}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cal b{font-weight:400;font-size:12px;opacity:.7}.cal button{border:0;border-radius:8px;background:var(--lcd);color:#3a2a1e;padding:3px 0;min-height:42px;font:inherit;font-size:12px;line-height:1.2}.cal button.g{background:#bfe6fb}.cal button.t{outline:2px solid var(--acc)}.cal button.sel{outline:2px solid #3a2a1e}.cal span{display:block;font-size:11px;opacity:.85}
+.wh{font-size:20px;margin:14px 2px 8px;display:flex;align-items:center;gap:6px}.wh small{font-size:14px;opacity:.8;font-weight:400}
+.drop{display:inline-block;width:14px;height:18px;background:#5ab8f0;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;clip-path:polygon(50% 0,100% 62%,88% 92%,50% 100%,12% 92%,0 62%)}
+.wcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wc{position:relative;display:flex;align-items:center;gap:4px;background:#fdf3dc;color:#3a2a1e;border:3px solid #3a2a1e;border-radius:10px;box-shadow:0 3px 0 #3a2a1e;padding:12px 4px 8px;font:inherit;text-align:left;min-height:64px}
+.wc:active{transform:translateY(2px);box-shadow:0 1px 0 #3a2a1e}.wc.dim{opacity:.55}
+.wc span{display:flex;flex-direction:column;line-height:1.15}.wc b{font-size:15px;font-weight:400;white-space:nowrap}.wc small{font-size:13px;opacity:.8}
+.wc i{position:absolute;top:-11px;right:-4px;background:#ffd34d;color:#3a2a1e;font-style:normal;font-size:13px;border-radius:999px;padding:1px 7px;border:2px solid #3a2a1e}
+.wi{width:30px;height:30px;image-rendering:pixelated;flex:none;object-fit:contain}
+.wrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 2px 0}.wrow p{margin:0;text-align:right;font-size:14px;line-height:1.35}
+.wl{display:flex;flex-direction:column;line-height:1.2;font-size:13px;white-space:nowrap;flex:none}.wl small{font-size:12px;opacity:.8}
+.wsum{flex-wrap:wrap}.wsum b{font-size:15px;font-weight:400;white-space:nowrap}.acc{color:#ffd34d}
+.wcal h3{margin:0 0 4px;font-size:17px}.wsl{margin:0 0 8px;display:flex;flex-direction:column}.wsl b{font-size:18px;font-weight:400}.wsl span{font-size:14px;opacity:.85}
+.calhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cal b{font-weight:400;font-size:12px;opacity:.7}.cal button{border:0;border-radius:8px;background:#fdf3dc;color:#3a2a1e;padding:3px 0;min-height:42px;font:inherit;font-size:12px;line-height:1.2}.cal button.g{background:#bfe6fb}.cal button.t{outline:2px solid #ffd34d}.cal button.sel{outline:2px solid #3a2a1e}.cal span{display:block;font-size:11px}
+details.card summary{cursor:pointer;font-size:17px}
 .win .gd{margin:8px 10px 2px;font-size:13px;line-height:1.5;min-height:2.9em}.win .gd span{opacity:.6;font-size:12px}
 .win .gl small{font-size:13px;white-space:nowrap}
 #title{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;text-align:center;gap:18px;padding:24px}
@@ -115,34 +127,37 @@ h2{font-size:24px;line-height:1.1;margin:0 0 12px;font-weight:400}
 #syncMsg{font-size:14px;margin:10px 0 0;min-height:1.4em}
 </style>
 <section class="view" id="v-run">
- <h2>おみずで ごほうび</h2>
- <div class="card">
-  <div class="stats"><div><b id="sPts">0</b><span>ポイント</span></div><div><b id="wToday">0</b><span>きょうの 杯</span></div><div><b id="wStreak">0</b><span>れんぞく たっせい</span></div></div>
-  <div class="wbar"><div id="wFill"></div></div>
-  <p id="wGoal" style="text-align:center;margin:6px 0 0;font-size:14px"></p>
-  <div class="wbtns"><button class="pill main" data-w="250">コップ1杯<small>250ml</small></button><button class="pill main" data-w="500">ペットボトル<small>500ml</small></button><button class="pill main" data-w="500g">がぶ飲み<small>500ml</small></button></div>
-  <p id="wMsg" style="text-align:center;margin:8px 0 0;font-size:14px"></p>
-  <p style="text-align:center;margin:8px 0 0"><button class="pill" id="wLate">漏れてたので記録</button></p>
-  <div id="wLateBox" hidden style="text-align:center;margin-top:6px"><p style="font-size:13px;opacity:.75;margin:0 0 6px">きろくには のこるけど、ポイントは もらえないよ</p><button class="pill" data-wl="250">コップ1杯 250ml</button> <button class="pill" data-wl="500">500ml</button></div>
+ <div id="runStage"></div>
+ <h3 class="wh"><span class="drop"></span>おみずを のもう！ <small>(目標 1.5L / 6はい)</small></h3>
+ <div class="wcards">
+  <button class="wc" data-w="250"><canvas class="wi" data-ico="cup" width="16" height="16"></canvas><span><b>コップ</b><small>250ml</small></span><i>+2pt</i></button>
+  <button class="wc" data-w="500"><canvas class="wi" data-ico="bottle" width="16" height="16"></canvas><span><b>ボトル</b><small>500ml</small></span><i>+4pt</i></button>
+  <button class="wc" data-w="500g"><img class="wi" id="wPetIco" alt=""><span><b>がぶ飲み</b><small>500ml</small></span><i>+4pt</i></button>
  </div>
- <div class="card"><h2 style="font-size:19px;display:flex;justify-content:space-between;align-items:center"><button class="pill" id="calPrev" aria-label="前の月">◀</button><span id="calTitle"></span><button class="pill" id="calNext" aria-label="次の月">▶</button></h2>
+ <div class="wrow"><button class="pill wl" id="wLate">漏れてたので記録<small>(ポイントなし)</small></button><p id="wMsg"></p></div>
+ <div id="wLateBox" hidden style="text-align:center;margin:4px 0 0"><button class="pill" data-wl="250">コップ 250ml</button> <button class="pill" data-wl="500">500ml</button></div>
+ <div class="wrow wsum"><b id="wToday"></b><b id="wLeft" class="acc"></b></div>
+ <div class="card wcal"><h3>おみずカレンダー</h3>
+  <p class="wsl"><b id="wSumDay" class="acc"></b><span id="wSumStreak"></span></p>
+  <div class="calhd"><button class="pill" id="calPrev" aria-label="前の月">‹</button><span id="calTitle"></span><button class="pill" id="calNext" aria-label="次の月">›</button></div>
   <div class="cal" id="cal"></div><p id="calInfo" style="text-align:center;margin:8px 0 0;font-size:14px;min-height:2.6em">日づけを おすと、その日の きろくが 見られるよ</p></div>
- <div class="card"><h2 style="font-size:19px">ボーナスの ルール</h2>
+ <details class="card"><summary>ボーナスの ルール</summary>
   <div class="rules">
    <div><span>コップ1杯（250ml）</span><b>2pt</b></div>
-   <div><span>ペットボトル・がぶ飲み（500ml）</span><b>4pt</b></div>
-   <div><span>きろくの あいだかく</span><b>30ぷん</b></div>
-   <div><span>1日の もくひょう 1.5L たっせい</span><b>+5pt</b></div>
-   <div><span>れんぞく たっせい ボーナス</span><b>+日数pt（最大5）</b></div>
+   <div><span>ボトル・がぶ飲み（500ml）</span><b>4pt</b></div>
+   <div><span>つぎの きろくまで</span><b>30ぷん</b></div>
+   <div><span>1日 1.5L たっせい</span><b>+5pt</b></div>
+   <div><span>れんぞく たっせい</span><b>+日数pt（最大5）</b></div>
    <div><span>1日の じょうげん</span><b>25pt</b></div>
    <div><span>きろく するたびに ごきげん</span><b>+1</b></div>
-   <div><span>たっせいの日は「うるおい まんたん！」</span><b>びょうきに なりにくい</b></div>
+   <div><span>たっせいの日「うるおい まんたん！」</span><b>びょうきに なりにくい</b></div>
    <div><span>ほしのかけら・おへやの かざり</span><b>おみず 累計5Lで</b></div>
-   <div><span>漏れてたので記録</span><b>きろくだけ（ポイントなし）</b></div>
   </div>
- </div>
+ </details>
  <div class="card devonly"><p style="margin:0 0 8px">おみず テスト</p><div class="seg"><button class="pill" id="wdAdd">記録追加 250ml</button><button class="pill" id="wdCd">クールダウン解除</button><button class="pill" id="wdReset">当日リセット</button></div></div>
+ <span hidden id="sPts"></span><span hidden id="wStreak"></span><div hidden id="wFill"></div><span hidden id="wGoal"></span>
 </section>
+
 
 
 <!-- アルバム -->
@@ -630,10 +645,12 @@ function draw(){
    return;
   }
   if(msgPose==='drink'){
-   const e=Date.now()-msgStart,sip=Math.floor(e/260)%2;
-   drawChar(f,e<1800?(sip?'eat':'normal1'):'joy',80,70+(e>=1800&&Math.floor(e/160)%2?-3:0),false);
-   if(e<1800){const lv=Math.max(0,1-e/1800);g.fillStyle='#3a2a1e';g.fillRect(150,62,22,30);g.fillStyle='#eaf7ff';g.fillRect(152,64,18,26);g.fillStyle='#7cc7f0';const h=Math.round(24*lv);g.fillRect(152,64+26-h,18,h);g.fillStyle='rgba(255,255,255,.8)';g.fillRect(154,66,3,10)}
-   else{const t=Math.floor(e/180)%2;for(const[px,py]of[[52,60],[168,56],[56,120],[170,118]])drawItem('star',px,py+(t?3:0),12)}
+   bar.style.display='none';const e=Date.now()-msgStart,sip=Math.floor(e/300)%2;
+   drawChar(f,e<2000?'eat':'joy',80,70+(sip&&e<2000?1:0),false);
+   if(e<2000){const lv=Math.max(0,1-e/2000),cx=110,cy=104;g.fillStyle='#3a2a1e';g.fillRect(cx,cy,20,24);g.fillStyle='#eaf7ff';g.fillRect(cx+2,cy+2,16,20);g.fillStyle='#7cc7f0';const h=Math.round(18*lv);g.fillRect(cx+2,cy+22-h,16,h);g.fillStyle='#ff7aa8';g.fillRect(cx+11,cy-12,2,14);g.fillRect(cx+9,cy-12,4,2)}
+   const t=Math.floor(e/200)%2;for(const[px,py]of[[64,84],[150,70],[58,118],[156,110]])drawItem('star',px,py+(t?2:0),10);
+   g.fillStyle='#3a2a1e';g.fillRect(142,24,88,30);g.fillStyle='#fff';g.fillRect(144,26,84,26);g.fillStyle='#3a2a1e';g.fillRect(156,54,6,6);g.fillStyle='#fff';g.fillRect(158,52,3,4);
+   g.fillStyle='#3a2a1e';g.font='13px DotGothic16,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText(e<2000?'ごくごく♪':'ぷはー♪',150,39);g.textBaseline='alphabetic';g.fillStyle='#5ab8f0';g.beginPath();g.arc(219,41,4,0,7);g.fill();g.beginPath();g.moveTo(215,40);g.lineTo(219,32);g.lineTo(223,40);g.fill();
    return;
   }
   if(msgPose==='flush'){
@@ -732,7 +749,7 @@ function drinkWater(ml,late,force){
  if(!st.gone&&st.form!=='egg'){st.hap=Math.min(4,st.hap+1);clearNeed(1)}
  saveW();save();se('bonus');
  wMsg(goalNow?`うるおい まんたん！ +${pt}pt`:pt?`+${pt}pt ゲット！`:'きょうの ポイントは じょうげんだよ');
- if(st.form!=='egg'&&!st.gone&&!st.movedOut&&st.light&&!asleepAt(new Date())){go('care');msg(goalNow?'うるおい まんたん！ きょうは びょうきに なりにくいよ':'ごくごく… おいしい！',2600,null,'drink')}
+ if(st.form!=='egg'&&!st.gone&&!st.movedOut&&st.light&&!asleepAt(new Date())){msg(goalNow?'うるおい まんたん！ きょうは びょうきに なりにくいよ':'ごくごく… おいしい！',2600,null,'drink')}
  renderRun();draw();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){drinkWater(b.dataset.w==='250'?250:500,false);return}
@@ -743,6 +760,8 @@ $('#wLate').onclick=()=>{$('#wLateBox').hidden=!$('#wLateBox').hidden};
 $('#wdAdd').onclick=()=>drinkWater(250,false,true);
 $('#wdCd').onclick=()=>{W.last=0;saveW();wMsg('クールダウンを 解除しました');renderRun()};
 $('#wdReset').onclick=()=>{const k=dayOf(new Date()),D=W.days[k];if(D){W.total=Math.max(0,W.total-D.ml);delete W.days[k]}W.last=0;saveW();wMsg('きょうの おみずを リセットしました');renderRun()};
+const WICO={cup:['................','...########.....','...#wwwwww#.....','...#wbbbbw#.....','...#wbbbbw#.....','...#wbbbbw#.....','...#wbbbbw#.....','....#bbbb#......','....#bbbb#......','....######......'],bottle:['......##........','......##........','.....####.......','....#wwww#......','....#bbbb#......','....#bwbb#......','....#bbbb#......','....#wwww#......','....#bbbb#......','....#bbbb#......','....######......']};
+document.querySelectorAll('canvas[data-ico]').forEach(c=>{const x=c.getContext('2d'),a=WICO[c.dataset.ico];a.forEach((row,r)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;x.fillStyle=ch==='#'?'#3a2a1e':ch==='w'?'#eaf7ff':'#7cc7f0';x.fillRect(i,r+3,1,1)}})});
 let calM=null,calSel='';
 function renderCal(){
  const now=new Date();if(!calM)calM=new Date(now.getFullYear(),now.getMonth(),1);
@@ -750,7 +769,7 @@ function renderCal(){
  const first=calM.getDay(),n=new Date(calM.getFullYear(),calM.getMonth()+1,0).getDate(),today=dayOf(now);
  let h='日月火水木金土'.split('').map(c=>`<b>${c}</b>`).join('');for(let i=0;i<first;i++)h+='<i></i>';
  for(let d=1;d<=n;d++){const k=dayOf(new Date(calM.getFullYear(),calM.getMonth(),d)),D=W.days[k];
-  h+=`<button data-cal="${k}" class="${D&&D.goal?'g':''} ${k===today?'t':''} ${k===calSel?'sel':''}">${d}<span>${D&&D.cups?(D.goal?'★':'')+D.cups+'杯':''}</span></button>`}
+  h+=`<button data-cal="${k}" class="${D&&D.goal?'g':''} ${k===today?'t':''} ${k===calSel?'sel':''}">${d}<span>${D&&D.cups?(D.goal?'💧':'')+D.cups+'杯':''}</span></button>`}
  const c=$('#cal');if(c.dataset.h!==h){c.innerHTML=h;c.dataset.h=h}
 }
 $('#calPrev').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);renderCal()};
@@ -773,15 +792,19 @@ function giftBtn(r,i){
  return`<button class="pill" data-r="${i}" ${st.pts<r.c||ng?'disabled':''}>プレゼント</button>`;
 }
 function renderRun(){
- const today=dayOf(new Date()),D=W.days[today]||{cups:0,ml:0,goal:false};
- $('#sPts').textContent=st.pts;$('#wToday').textContent=D.cups;
- $('#wStreak').textContent=W.streak.d&&(W.streak.d===today||nextDay(W.streak.d)===today)?W.streak.n:0;
- $('#wFill').style.width=Math.min(100,D.ml/WGOAL*100)+'%';
- $('#wGoal').textContent=`きょう ${(D.ml/1000).toFixed(2)}L ／ もくひょう ${(WGOAL/1000).toFixed(1)}L${D.goal?'　うるおい まんたん！':''}　（累計 ${(W.total/1000).toFixed(1)}L）`;
+ const now=new Date(),today=dayOf(now),D=W.days[today]||{cups:0,ml:0,goal:false};
+ const cups=D.ml/250,goalCups=WGOAL/250;
+ $('#wToday').textContent=`きょう：${(D.ml/1000).toFixed(2)}L (${cups}/${goalCups}はい)`;
+ $('#wLeft').textContent=D.ml>=WGOAL?'うるおい まんたん！':`目標まで あと${Math.ceil((WGOAL-D.ml)/250)}ぱい！`;
  const left=WCD-(Date.now()-W.last);document.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('dim',left>0));
- if(!$('#wMsg').dataset.keep)$('#wMsg').textContent=left>0?`つぎの きろくまで あと ${Math.ceil(left/60000)}ぷん`:'';
+ if(!$('#wMsg').dataset.keep)$('#wMsg').innerHTML=left>0?`⏱ 次の記録まで あと${Math.ceil(left/60000)}分<br><small>(30分クールダウン)</small>`:'いつでも きろく できるよ';
+ const sk=W.streak.d&&(W.streak.d===today||nextDay(W.streak.d)===today)?W.streak.n:0;
+ $('#wSumDay').textContent=`${now.getMonth()+1}/${now.getDate()}　${(D.ml/1000).toFixed(2)}L ${D.goal?'達成！':''}`;
+ $('#wSumStreak').textContent=sk?`連続達成：${sk}日目！${W.streak.d===today?'（ボーナス+'+Math.min(5,sk)+'pt）':''}`:`累計 ${(W.total/1000).toFixed(1)}L`;
+ const pi=charImg(st.form==='egg'?'baby':st.form,'eat');if(pi&&$('#wPetIco').src!==pi.src)$('#wPetIco').src=pi.src;
  renderCal();
 }
+
 
 const giftClick=e=>{const b=e.target.closest('button[data-r]');if(!b)return;doGift(+b.dataset.r)};
 function doGift(ri){wake();const r=REW[ri];if(st.gone)return;if(st.form==='egg'){mode='main';msg('うまれてから あげようね',1500);return}
@@ -1028,7 +1051,7 @@ $('#rs').onclick=e=>{
 };
 
 /* ===== 画面きりかえ ===== */
-function go(v){document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v===v));if(v==='care')draw();if(v==='dex')renderDex();if(v==='run')renderRun()}
+function go(v){{const sg=$('.stage'),mt=$('.meters');if(v==='run'){$('#runStage').append(sg,mt)}else if(v==='care'&&sg.parentElement.id==='runStage'){$('#v-care').insertBefore(mt,$('.ctl'));$('#v-care').insertBefore(sg,mt)}}document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v===v));if(v==='care')draw();if(v==='dex')renderDex();if(v==='run')renderRun()}
 document.querySelectorAll('nav button').forEach(b=>{b.setAttribute('aria-current','');b.onclick=()=>go(b.dataset.v)});
 document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v==='care'));
 const T=$('#title');const start=()=>{wake();T.style.display='none';se('gameopen')};T.onclick=start;T.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')start()};
