@@ -605,17 +605,17 @@ function draw(){
    return;
   }
   if(msgPose==='flush'){
-   const e=Date.now()-msgStart,wx=250-e/1300*290;
+   const e=Date.now()-msgStart,wx=250-e/1300*110;
    drawChar(f,e<1400?'normal1':'joy',80,70+(e>=1400&&Math.floor(e/160)%2?-3:0),false);
    for(let i=0;i<fxN;i++){const px=196,py=124-i*34;if(px<wx)drawItem('poop',px,py,32)}
-   if(e<1400){g.fillStyle='rgba(120,190,255,.55)';g.fillRect(wx,96,240-wx>40?40:240-wx,64);g.fillStyle='rgba(255,255,255,.8)';for(let k=0;k<6;k++)g.fillRect(wx+4+((k*13+Math.floor(e/60))%32),100+k*10,6,4)}
+   if(e<1400){const wi=IMG['fx_wave'+(1+Math.min(2,Math.floor(e/467)))];if(wi){const w=80,h=w*wi.height/wi.width;g.drawImage(wi,wx-10,158-h,w,h)}else{g.fillStyle='rgba(120,190,255,.55)';g.fillRect(wx,96,40,64)}}
    else{bar.textContent='ピカピカ！';const t=Math.floor(e/180)%2;for(const[px,py]of[[176,104],[206,126],[184,142],[30,110]])drawItem('star',px,py+(t?3:0),14)}
    return;
   }
   if(msgPose==='cure'){
    const e=Date.now()-msgStart;
    if(e<1000){drawChar(f,'no',80,70,false);drawItem('sick',150,40,26);const by=10+Math.min(1,e/700)*36;drawItem(IMG.icon_med?'icon_med':'star',112,by,22)}
-   else if(e<1700){if(Math.floor(e/90)%2){g.fillStyle='rgba(255,255,255,.75)';g.fillRect(0,0,240,160)}drawChar(f,'normal1',80,70,false);const r=(e-1000)/700;for(let k=0;k<8;k++){const a=k*Math.PI/4;drawItem('star',116+Math.cos(a)*r*60,96+Math.sin(a)*r*44,12)}}
+   else if(e<1700){drawChar(f,'normal1',80,70,false);const k=Math.min(2,Math.floor((e-1000)/234)),si=IMG['fx_spark'+(k+1)];if(si){const sz=[44,120,120][k];g.drawImage(si,120-sz/2,98-sz/2,sz,sz)}else{const r=(e-1000)/700;for(let j=0;j<8;j++){const a=j*Math.PI/4;drawItem('star',116+Math.cos(a)*r*60,96+Math.sin(a)*r*44,12)}}}
    else{bar.textContent='なおった！ げんき いっぱい！';drawChar(f,'joy',80,70+(Math.floor(e/160)%2?-3:0),false);const t=Math.floor((e-1700)/40);for(let k=0;k<4;k++){const y=140-((t*2+k*30)%120);drawItem('star',60+k*36,y,12)}}
    return;
   }
@@ -981,7 +981,7 @@ document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-curre
 const T=$('#title');const start=()=>{wake();T.style.display='none';se('gameopen')};T.onclick=start;T.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')start()};
 
 /* ===== 同梱の画像（Geminiで作って 取りこみ済み） ===== */
-const BUNDLED=['inu_normal','inu_eat','inu_sleep','kame_normal','kame_eat','kame_sleep','koro_normal','koro_eat','koro_sleep','moji_normal','moji_eat','moji_sleep','bg','logo','card_frame','card_grad','card_leave','stamp_leave','stamp_grad','end_grad','end_grad2','end_leave','name_bg','icon_gift','maru_normal','maru_eat','maru_sleep','goro_normal','goro_eat','goro_sleep','tsun_normal','tsun_eat','tsun_sleep','itaz_normal','itaz_eat','itaz_sleep','hoshi_normal','hoshi_eat','hoshi_sleep','egg_normal','meal','snack','feast','toy','poop','sick','zzz','star','deco_plant','deco_clock','deco_window','deco_plush','baby_normal','baby_eat','baby_sleep','child_normal','child_eat','child_sleep','peta_normal','peta_eat','peta_sleep','fuwa_normal','fuwa_eat','fuwa_sleep','niko_normal','niko_eat','niko_sleep','shizu_normal','shizu_eat','shizu_sleep','icon_food','icon_light','icon_game','icon_med','icon_flush','icon_stat','icon_disc','icon_call'];
+const BUNDLED=['fx_wave1','fx_wave2','fx_wave3','fx_spark1','fx_spark2','fx_spark3','inu_normal','inu_eat','inu_sleep','kame_normal','kame_eat','kame_sleep','koro_normal','koro_eat','koro_sleep','moji_normal','moji_eat','moji_sleep','bg','logo','card_frame','card_grad','card_leave','stamp_leave','stamp_grad','end_grad','end_grad2','end_leave','name_bg','icon_gift','maru_normal','maru_eat','maru_sleep','goro_normal','goro_eat','goro_sleep','tsun_normal','tsun_eat','tsun_sleep','itaz_normal','itaz_eat','itaz_sleep','hoshi_normal','hoshi_eat','hoshi_sleep','egg_normal','meal','snack','feast','toy','poop','sick','zzz','star','deco_plant','deco_clock','deco_window','deco_plush','baby_normal','baby_eat','baby_sleep','child_normal','child_eat','child_sleep','peta_normal','peta_eat','peta_sleep','fuwa_normal','fuwa_eat','fuwa_sleep','niko_normal','niko_eat','niko_sleep','shizu_normal','shizu_eat','shizu_sleep','icon_food','icon_light','icon_game','icon_med','icon_flush','icon_stat','icon_disc','icon_call'];
 for(const k of BUNDLED){const im=new Image();im.onload=()=>{if(skin[k])return;IMG[k]=im;renderIcons();renderSheets();renderSlots();renderDex();applyLogo();draw()};im.src='assets/'+k+'.png'}
 /* ===== 起動 ===== */
 if(IS_CLAUDE)document.body.classList.add('claude','dev');
