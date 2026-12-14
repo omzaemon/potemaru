@@ -154,6 +154,9 @@ h2{font-size:24px;line-height:1.1;margin:0 0 12px;font-weight:400}
 .tc.framed .gn,.tc.framed .nm{text-align:center}
 .tc.framed .nm{font-size:16px}
 .tc.framed .st{position:absolute;left:17%;right:17%;top:73%;font-size:13px;line-height:1.5;text-align:center}
+
+.stamp{position:absolute;right:8%;top:40%;width:44%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;font-size:clamp(13px,4.2vw,19px);line-height:1.25;font-weight:700;transform:rotate(-14deg);opacity:.85;border:4px solid currentColor;box-shadow:inset 0 0 0 3px #fff8,inset 0 0 0 6px currentColor;pointer-events:none;mix-blend-mode:multiply;z-index:2}
+.stamp.sg{color:#d6334a}.stamp.sl{color:#55657a}
 .tc.framed.f2{padding:14% 14% 7%}.tc.framed.f2 .pic{flex:0 0 48%}.tc.framed.f2 .st{top:72%;left:15%;right:15%}
 .tc.framed .bd{top:4px;right:6px}
 .tc .bd{position:absolute;top:8px;right:8px;font-size:13px;background:var(--sh);color:#fff;border-radius:999px;padding:0 8px}
@@ -758,7 +761,8 @@ function cardHTML(c,now){
  const bdt=now?'そだて中':({grad:'りっぱに すだった',leave:'いえで しちゃった'})[c.endType]||'';
  const fi=(!now&&IMG['card_'+c.endType])||IMG.card_frame;const f2=fi&&fi!==IMG.card_frame?' f2':'';
  const fr=fi?` style="background-image:url('${esc(fi.src)}')"`:'';const fc=fi?' framed'+f2:'';
- return `<div class="tc ${cls}${fc}"${fr}><span class="bd">${esc(bdt)}</span><div class="gn">${esc(c.gen)}代目</div><div class="nm">【${esc(c.name||'？')}】</div><div class="pic">${pic(c.form)}</div><div class="st">${esc(NAME[c.form]||'')}　${esc(c.days)}さい<br>${esc(c.km)}km・プレゼント${esc(c.gifts||0)}${fc?'':`<br>${esc(fmtD(c.born))}〜${now?'':esc(fmtD(c.endAt))}　${esc(c.wt)}g　ミス${esc(c.miss)}<br>${(c.path||[]).filter(p=>p!=='egg').map(p=>esc(NAME[p]||p)).join('→')}`}</div></div>`;
+ const stp=now?'':({grad:'<span class="stamp sg">りっぱに<br>すだった</span>',leave:'<span class="stamp sl">いえで<br>しちゃった</span>'})[c.endType]||'';
+ return `<div class="tc ${cls}${fc}"${fr}>${now?`<span class="bd">${esc(bdt)}</span>`:''}${stp}<div class="gn">${esc(c.gen)}代目</div><div class="nm">【${esc(c.name||'？')}】</div><div class="pic">${pic(c.form)}</div><div class="st">${esc(NAME[c.form]||'')}　${esc(c.days)}さい<br>${esc(c.km)}km・プレゼント${esc(c.gifts||0)}${fc?'':`<br>${esc(fmtD(c.born))}〜${now?'':esc(fmtD(c.endAt))}　${esc(c.wt)}g　ミス${esc(c.miss)}<br>${(c.path||[]).filter(p=>p!=='egg').map(p=>esc(NAME[p]||p)).join('→')}`}</div></div>`;
 }
 let cardData=[];
 async function saveCard(c,now){
@@ -770,7 +774,8 @@ async function saveCard(c,now){
  const im=charImg(c.form,'normal');if(im)x.drawImage(im,W/2-150,Y({o:300,n:250}),300,300);
  x.font=F(26);x.fillText(`${NAME[c.form]||''}　${c.days}さい`,W/2,Y({o:772,n:762}));x.fillText(`${c.km}km・プレゼント${c.gifts||0}`,W/2,Y({o:812,n:804}));
  const bd=now?'そだて中':({grad:'りっぱに すだった',leave:'いえで しちゃった'})[c.endType]||'';
- if(bd){x.font=F(24);const tw=x.measureText(bd).width+32;x.fillStyle='rgba(15,76,74,.92)';x.beginPath();const by=Y({o:842,n:836});x.roundRect(W/2-tw/2,by,tw,42,21);x.fill();x.fillStyle='#fff';x.fillText(bd,W/2,by+22)}
+ if(!now&&(c.endType==='grad'||c.endType==='leave')){const col=c.endType==='grad'?'#d6334a':'#55657a',L=c.endType==='grad'?['りっぱに','すだった']:['いえで','しちゃった'];x.save();x.translate(W*0.70,Y({o:560,n:520}));x.rotate(-14*Math.PI/180);x.globalAlpha=.85;x.globalCompositeOperation='multiply';x.strokeStyle=col;x.lineWidth=8;x.beginPath();x.arc(0,0,150,0,7);x.stroke();x.lineWidth=4;x.beginPath();x.arc(0,0,132,0,7);x.stroke();x.fillStyle=col;x.font='bold '+F(44);x.fillText(L[0],0,-30);x.fillText(L[1],0,34);x.restore()}
+ else if(bd){x.font=F(24);const tw=x.measureText(bd).width+32;x.fillStyle='rgba(15,76,74,.92)';x.beginPath();const by=Y({o:842,n:836});x.roundRect(W/2-tw/2,by,tw,42,21);x.fill();x.fillStyle='#fff';x.fillText(bd,W/2,by+22)}
  x.fillStyle='rgba(58,42,30,.5)';x.font=F(16);x.fillText('ぽてまる',W/2,Y({o:902,n:900}));
  const blob=await new Promise(r=>k.toBlob(r,'image/png'));const name=`potemaru_${c.gen}dai_${c.name||'card'}.png`;
  const file=new File([blob],name,{type:'image/png'});
