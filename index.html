@@ -240,8 +240,7 @@ pre{white-space:pre-wrap;background:rgba(0,0,0,.25);padding:10px;border-radius:1
  <div class="card"><p style="margin:0 0 4px">おひっこし</p><p style="font-size:13px;opacity:.75;margin:0 0 8px">きしゅへんこうの ときに、ぽてまるを あたらしい スマホへ つれていけます。コードを つくると、この スマホの 子は おひっこしの じゅんびに 入ります。</p>
   <div class="seg"><button class="pill" id="mvOut">ひっこしコードを つくる</button><button class="pill" id="mvIn">コードで うけとる</button></div>
   <div id="mvBox" style="margin-top:8px"></div></div>
- <div class="card"><p style="margin:0 0 8px">おと</p><div class="seg"><button class="pill" id="sOn">あり</button><button class="pill" id="sOff">なし</button></div>
-  <p style="margin:12px 0 8px">BGM <small style="opacity:.7">（ひるの きょく・よるの きょく）</small></p><div class="seg"><button class="pill" id="bOn">あり</button><button class="pill" id="bOff">なし</button></div></div>
+ <div class="card"><p style="margin:0 0 8px">おと</p><div class="seg"><button class="pill" id="sOn">あり</button><button class="pill" id="sOff">なし</button></div></div>
  <div class="card devonly">
   <h2 style="font-size:19px">画像の さしかえ</h2>
   <p class="prog" id="slotProg"></p>
@@ -264,41 +263,3 @@ pre{white-space:pre-wrap;background:rgba(0,0,0,.25);padding:10px;border-radius:1
   <p style="margin:0 0 8px">テスト・リセット</p>
   <div class="seg"><button class="pill" id="ff">1時間すすめる</button><button class="pill" id="rs">はじめから</button><button class="pill" id="pv">つうちの よてい</button><button class="pill" id="pt">テスト通知（1分後）</button></div>
   <pre id="pvOut" style="white-space:pre-wrap;font-size:13px;margin:8px 0 0"></pre>
-  <p style="font-size:13px;opacity:.75;margin:10px 0 0">そだてている データは この端末の ブラウザに 保存。画像の さしかえは どの端末でも 共通。</p>
- </div>
-</section>
-
-<style>
-body:not(.dev) .devonly{display:none}
-body.claude .sa,body:not(.claude) .cl{display:none}
-#rot{display:none}
-@media (orientation:landscape) and (max-height:500px){#rot{display:grid;position:fixed;inset:0;z-index:50;background:var(--bg);place-content:center;text-align:center;gap:10px;font-size:20px}}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#0a3533;border-top:2px solid rgba(255,255,255,.12);padding-bottom:env(safe-area-inset-bottom)}
-nav button{min-height:64px;background:none;border:0;color:var(--ink);font-size:13px;opacity:.8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px 0 6px}
-nav button img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated;transition:transform .15s}
-nav button[aria-current]{opacity:1}nav button[aria-current] img{transform:scale(1.12)}
-nav button[aria-current=page]{opacity:1;color:var(--acc)}
-</style>
-<nav><button data-v="care"><img src="assets/tab_care_off.png" alt=""><span>おせわ</span></button><button data-v="run"><img src="assets/tab_run_off.png" alt=""><span>おみず</span></button><button data-v="dex"><img src="assets/tab_dex_off.png" alt=""><span>アルバム</span></button><button data-v="set"><img src="assets/tab_set_off.png" alt=""><span>せってい</span></button></nav>
-
-<script>
-{
-const PFX=window.DEVAPP?'dev-':'';
-if(/[?&]reset\b/.test(location.search)){if(confirm('ぽてまるの データを ぜんぶ けして はじめから にしますか？\n（アルバムと おみずの きろくも きえます）')){['mochikko-v1','mochikko-album','mochikko-cfg','potemaru-water'].forEach(k=>localStorage.removeItem(PFX+k))}history.replaceState(null,'',location.pathname)}
-const $=s=>document.querySelector(s);
-const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const cv=$('#cv'),g=cv.getContext('2d'),ov=$('#ov'),bar=$('#bar');
-g.imageSmoothingEnabled=false;
-const PX='#2b2350',BG='#fdf3dc',SC=5;
-/* 平成レトロの カラー（内蔵ドット絵の色） */
-const COL={koro:'#ffc58a',moji:'#cdb79a',egg:'#ffc7d9',baby:'#ffe6b0',child:'#ffd79a',peta:'#d8c4a6',fuwa:'#fff0f5',niko:'#ffb25c',shizu:'#c98a5a',maru:'#ffd08a',goro:'#b9a58c',tsun:'#ff9a4d',itaz:'#a5825e',kame:'#a8d870',inu:'#cdb79a',fukuro:'#5a6496',hoshi:'#fff3a6',poop:'#a86b3c',meal:'#4e9a3a',snack:'#ff7fa8',feast:'#e0503c',toy:'#2f9bff',sick:'#7a5cff',zzz:'#4a6cff',ribbon:'#ff4f93',deco_plant:'#4caf50',heart2:'#ff6f8e',gu:'#ffb38a',choki:'#ffb38a',pa:'#ffb38a',deco_clock:'#ff8a4c',deco_window:'#7cc4ff',deco_plush:'#d9a06b',hat:'#3f8cff',scarf:'#e8433f',star:'#ffbf00'};
-const CNAME={koro:'あかるい オレンジ',moji:'ベージュ（耳は 少し濃い茶色）',baby:'うすいクリーム色',child:'うすいオレンジ',peta:'ベージュ',fuwa:'白（耳の内側は ピンク）',niko:'みかん色',shizu:'こげ茶寄りの茶色',maru:'うすい黄土色（おなかは白）',goro:'グレーがかった茶色',tsun:'オレンジ（口もとと しっぽの先は白）',itaz:'茶色（目のまわりは こげ茶）',hoshi:'うすいレモン色'};
-
-/* ===== 内蔵ドット絵（画像がないときの かわり） ===== */
-const S={
-egg:["","......####","....##....##","...#..##....#","..#..####....#","..#...##..##.#","..#.......####.#","..#..##....##..#","..#.####.......#","..#..##...##...#","...#.....####.#","...#......##..#","....##.......#",".....##....##","......#####"],
-baby:["","","","","","......####","....########","...##########","...##.####.##","..############","..####....####","..############","...##########","....########"],
-child:["","....#......#","...###....###","...##########","..############","..##.######.##","..##.######.##","..############","..#####..#####","..############","...##########","...##########","....########","....##....##","...###....###"],
-tsun:["",".....######","....########","...#........#","...##########","..###.####.###","..###.####.###","..############","..####....####","...##########",".#.##########.#.","#..##########..#","....########","....##....##","...###....####"],
-fuwa:["","......####","....########","...##########","..############","..##.######.##","..############",".#.##########.#.",".#.####..####.#.","..############","..############","...##########","....########",".....##..##",".....##..##"],
-goro:["","","","....########","..############",".##############.",".##...####...##.",".##############.",".##############.",".#####....#####.","
