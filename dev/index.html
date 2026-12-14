@@ -76,6 +76,9 @@ h2{font-size:24px;line-height:1.1;margin:0 0 12px;font-weight:400}
 .win .jk button{display:grid;place-items:center;gap:2px;min-height:84px;border:2px solid var(--px);border-radius:14px;background:#fff7ec;color:var(--px);font-size:15px}
 .win .jk button.cur{background:var(--acc)}
 .win .jk img{width:44px;height:44px;image-rendering:pixelated}
+.wbar{height:12px;border-radius:6px;background:var(--lcd);margin:12px 4px 0;overflow:hidden}.wbar div{height:100%;width:0;background:#7cc7f0;transition:width .3s}
+.wbtns{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}.wbtns button{display:flex;flex-direction:column;align-items:center;line-height:1.2}.wbtns small{font-size:12px;opacity:.8}.wbtns button.dim{opacity:.45}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cal b{font-weight:400;font-size:12px;opacity:.7}.cal button{border:0;border-radius:8px;background:var(--lcd);color:#3a2a1e;padding:3px 0;min-height:42px;font:inherit;font-size:12px;line-height:1.2}.cal button.g{background:#bfe6fb}.cal button.t{outline:2px solid var(--acc)}.cal button.sel{outline:2px solid #3a2a1e}.cal span{display:block;font-size:11px;opacity:.85}
 .win .gd{margin:8px 10px 2px;font-size:13px;line-height:1.5;min-height:2.9em}.win .gd span{opacity:.6;font-size:12px}
 .win .gl small{font-size:13px;white-space:nowrap}
 #title{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;text-align:center;gap:18px;padding:24px}
@@ -112,30 +115,35 @@ h2{font-size:24px;line-height:1.1;margin:0 0 12px;font-weight:400}
 #syncMsg{font-size:14px;margin:10px 0 0;min-height:1.4em}
 </style>
 <section class="view" id="v-run">
- <h2>ランでごほうび</h2>
+ <h2>おみずで ごほうび</h2>
  <div class="card">
-  <div class="stats"><div><b id="sPts">0</b><span>ポイント</span></div><div><b id="sKm">0</b><span>そうきょり km</span></div><div><b id="sStreak">0</b><span>れんぞく日</span></div></div>
-  <p style="text-align:center;margin:14px 0 0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="pill main" id="sync">Stravaと どうき</button><button class="pill" id="slogin" hidden>Stravaで ログイン</button></p>
-  <p id="syncMsg"></p>
+  <div class="stats"><div><b id="sPts">0</b><span>ポイント</span></div><div><b id="wToday">0</b><span>きょうの 杯</span></div><div><b id="wStreak">0</b><span>れんぞく たっせい</span></div></div>
+  <div class="wbar"><div id="wFill"></div></div>
+  <p id="wGoal" style="text-align:center;margin:6px 0 0;font-size:14px"></p>
+  <div class="wbtns"><button class="pill main" data-w="250">コップ1杯<small>250ml</small></button><button class="pill main" data-w="500">ペットボトル<small>500ml</small></button><button class="pill main" data-w="500g">がぶ飲み<small>500ml</small></button></div>
+  <p id="wMsg" style="text-align:center;margin:8px 0 0;font-size:14px"></p>
+  <p style="text-align:center;margin:8px 0 0"><button class="pill" id="wLate">漏れてたので記録</button></p>
+  <div id="wLateBox" hidden style="text-align:center;margin-top:6px"><p style="font-size:13px;opacity:.75;margin:0 0 6px">きろくには のこるけど、ポイントは もらえないよ</p><button class="pill" data-wl="250">コップ1杯 250ml</button> <button class="pill" data-wl="500">500ml</button></div>
  </div>
+ <div class="card"><h2 style="font-size:19px;display:flex;justify-content:space-between;align-items:center"><button class="pill" id="calPrev" aria-label="前の月">◀</button><span id="calTitle"></span><button class="pill" id="calNext" aria-label="次の月">▶</button></h2>
+  <div class="cal" id="cal"></div><p id="calInfo" style="text-align:center;margin:8px 0 0;font-size:14px;min-height:2.6em">日づけを おすと、その日の きろくが 見られるよ</p></div>
  <div class="card"><h2 style="font-size:19px">ボーナスの ルール</h2>
   <div class="rules">
-   <div class="cl"><span>ランニング 1km</span><b>2pt</b></div>
-   <div class="cl"><span>ウォーキング 1km</span><b>1pt</b></div>
-   <div class="cl"><span>ハイキング 1km</span><b>1.5pt</b></div>
-   <div class="sa"><span>ラン・ウォーク 1km</span><b>1.5pt</b></div>
-   <div><span>走った・歩いた日 ボーナス（1日1回）</span><b>+3pt</b></div>
-   <div><span>れんぞく日 ボーナス（1日1回）</span><b>+日数pt（最大5）</b></div>
-   <div><span>1日の じょうげん</span><b>30pt</b></div>
-   <div><span>走った・歩いた日ごとに ごきげん</span><b>+1</b></div>
-   <div><span>1kmごとに たいじゅう</span><b>-1g</b></div>
-   <div><span>ポイントで ごちそう・おもちゃ・おへやの かざりを プレゼント</span><b>お世話が らくに</b></div>
-   <div><span>ほしのかけら 3つで いちばん かわいい すがたに</span><b>Strava連携 限定</b></div>
+   <div><span>コップ1杯（250ml）</span><b>2pt</b></div>
+   <div><span>ペットボトル・がぶ飲み（500ml）</span><b>4pt</b></div>
+   <div><span>きろくの あいだかく</span><b>30ぷん</b></div>
+   <div><span>1日の もくひょう 1.5L たっせい</span><b>+5pt</b></div>
+   <div><span>れんぞく たっせい ボーナス</span><b>+日数pt（最大5）</b></div>
+   <div><span>1日の じょうげん</span><b>25pt</b></div>
+   <div><span>きろく するたびに ごきげん</span><b>+1</b></div>
+   <div><span>たっせいの日は「うるおい まんたん！」</span><b>びょうきに なりにくい</b></div>
+   <div><span>ほしのかけら・おへやの かざり</span><b>おみず 累計5Lで</b></div>
+   <div><span>漏れてたので記録</span><b>きろくだけ（ポイントなし）</b></div>
   </div>
-  <p style="font-size:13px;opacity:.75;margin:10px 0 0">たまごが うまれた後の きろくだけ、1つにつき1回 カウント。さかのぼるのは 最大3日。</p>
  </div>
- <div class="card"><h2 style="font-size:19px">さいきん もらった きろく</h2><ul class="log" id="log"></ul></div>
+ <div class="card devonly"><p style="margin:0 0 8px">おみず テスト</p><div class="seg"><button class="pill" id="wdAdd">記録追加 250ml</button><button class="pill" id="wdCd">クールダウン解除</button><button class="pill" id="wdReset">当日リセット</button></div></div>
 </section>
+
 
 <!-- アルバム -->
 <style>
@@ -229,12 +237,12 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template
 nav button{min-height:64px;background:none;border:0;color:var(--ink);font-size:15px;opacity:.6}
 nav button[aria-current=page]{opacity:1;color:var(--acc)}
 </style>
-<nav><button data-v="care" aria-current="page">おせわ</button><button data-v="run">ラン</button><button data-v="dex">アルバム</button><button data-v="set">せってい</button></nav>
+<nav><button data-v="care" aria-current="page">おせわ</button><button data-v="run">おみず</button><button data-v="dex">アルバム</button><button data-v="set">せってい</button></nav>
 
 <script>
 {
 const PFX=window.DEVAPP?'dev-':'';
-if(/[?&]reset\b/.test(location.search)){if(confirm('ぽてまるの データを ぜんぶ けして はじめから にしますか？\n（アルバムも きえます。Strava連携は そのまま）')){['mochikko-v1','mochikko-album','mochikko-cfg'].forEach(k=>localStorage.removeItem(PFX+k))}history.replaceState(null,'',location.pathname)}
+if(/[?&]reset\b/.test(location.search)){if(confirm('ぽてまるの データを ぜんぶ けして はじめから にしますか？\n（アルバムと おみずの きろくも きえます）')){['mochikko-v1','mochikko-album','mochikko-cfg','potemaru-water'].forEach(k=>localStorage.removeItem(PFX+k))}history.replaceState(null,'',location.pathname)}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cv=$('#cv'),g=cv.getContext('2d'),ov=$('#ov'),bar=$('#bar');
@@ -302,7 +310,7 @@ const FORMS=[
  ['fukuro','ふくろうぽて','大人。夜ふかし好き。ふくろう。羽角と 大きな目'],
  ['inu','いぬぽて','大人。なつっこい。犬。たれた耳'],
  ['kame','かめぽて','大人。のんびりや。カメ。背中に 丸い甲羅、ねるときは 首を ひっこめる'],
- ['hoshi','ほしぽて','いちばん かわいい 特別な姿。Stravaの ポイントで「ほしのかけら」を3つ もらった うさぽて・にゃんぽてが 2日目に。頭に 小さな星、ほんのり光る'],
+ ['hoshi','ほしぽて','いちばん かわいい 特別な姿。ポイントで「ほしのかけら」を3つ もらった うさぽて・にゃんぽてが 2日目に。頭に 小さな星、ほんのり光る'],
 ];
 const SLOTS=[
  {k:'egg_normal',grp:'キャラ',n:'たまご',sz:'256×256',d:'もようのある まるいたまご（ゆれは プログラムで つけます）'},
@@ -398,7 +406,7 @@ function adultForm(){
 function end(type){
  if(SIM){st.gone=true;st.endType=type;return}
  st.gone=true;st.endType=type;st.endAt=st.t;if(type==='grad')st.pts+=10;
- const c={id:`g${st.gen}-${st.born}`,gen:st.gen,name:st.name||'ななし',form:st.form,path:st.path.slice(),born:st.born,endAt:st.t,days:Math.floor(st.age/1440),wt:st.wt,km:Math.round(st.km*10)/10,miss:st.miss,gifts:st.gifts,endType:type};
+ const c={id:`g${st.gen}-${st.born}`,gen:st.gen,name:st.name||'ななし',form:st.form,path:st.path.slice(),born:st.born,endAt:st.t,days:Math.floor(st.age/1440),wt:st.wt,km:Math.round(st.km*10)/10,wCups:st.wCups||0,wMl:st.wMl||0,miss:st.miss,gifts:st.gifts,endType:type};
  addCard(c);if(live)se(type==='grad'?'henshin':'tabidachi');
 }
 function step(d){
@@ -424,7 +432,7 @@ function step(d){
  if(++st.hunT>=(f?25:70)){st.hunT=0;if(st.hun>0)st.hun--}
  if(++st.hapT>=(f?20:60)){st.hapT=0;if(st.hap>0)st.hap--}
  if(++st.poT>=(f?60:180)){st.poT=0;if(st.poop<3)st.poop++}
- if(st.poop>=2&&!st.sick&&rnd()<1/45)st.sick=2;
+ if(st.poop>=2&&!st.sick&&rnd()<(wGoalDay(d)?1/90:1/45))st.sick=2;
  st.sickT=st.sick?st.sickT+1:0;
  const need=st.hun===0||st.hap===0;
  if(need&&st.call!=='need'){st.call='need';st.callT=0}
@@ -586,7 +594,7 @@ function draw(){
  }
  if(mode==='gift'){
   ov.className='gw';ov.style.display='grid';
-  ov.innerHTML=`<div class="win" role="dialog" aria-label="プレゼント"><h3><span>プレゼント</span><span>${st.pts}pt</span></h3>${st.form==='egg'?'<p style="margin:6px 10px 0;font-size:13px">うまれたら あげられるよ</p>':''}<div class="gl">${REW.map((r,i)=>{const own=r.deco&&st.owned.includes(r.k);const lock=r.sv&&!cfg.strava&&!own;const lab=own?(st.decoOn.includes(r.k)?'しまう':'かざる'):lock?'Strava連携で':r.c+'pt';const dis=lock||(!own&&st.pts<r.c);return`<button data-g="${i}" class="${i===gcur?'cur':''}" aria-disabled="${dis}"><span>${esc(r.n)}${r.k==='star'?`（${st.stars}/3）`:''}</span><small>${lab}</small></button>`}).join('')}<button data-g="close" class="${gcur===REW.length?'cur':''}"><span>とじる</span><small></small></button></div><p class="gd">${gcur<REW.length?esc(REW[gcur].d)+(REW[gcur].sv&&!cfg.strava&&!(REW[gcur].deco&&st.owned.includes(REW[gcur].k))?'（Strava連携で もらえるよ）':'')+'<br><span>もう1かい おすと プレゼント</span>':''}</p></div>`;
+  ov.innerHTML=`<div class="win" role="dialog" aria-label="プレゼント"><h3><span>プレゼント</span><span>${st.pts}pt</span></h3>${st.form==='egg'?'<p style="margin:6px 10px 0;font-size:13px">うまれたら あげられるよ</p>':''}<div class="gl">${REW.map((r,i)=>{const own=r.deco&&st.owned.includes(r.k);const lock=r.sv&&!unlocked()&&!own;const lab=own?(st.decoOn.includes(r.k)?'しまう':'かざる'):lock?'おみず5Lで':r.c+'pt';const dis=lock||(!own&&st.pts<r.c);return`<button data-g="${i}" class="${i===gcur?'cur':''}" aria-disabled="${dis}"><span>${esc(r.n)}${r.k==='star'?`（${st.stars}/3）`:''}</span><small>${lab}</small></button>`}).join('')}<button data-g="close" class="${gcur===REW.length?'cur':''}"><span>とじる</span><small></small></button></div><p class="gd">${gcur<REW.length?esc(REW[gcur].d)+(REW[gcur].sv&&!unlocked()&&!(REW[gcur].deco&&st.owned.includes(REW[gcur].k))?`（おみず 累計5Lで もらえるよ。いま ${(W.total/1000).toFixed(1)}L）`:'')+'<br><span>もう1かい おすと プレゼント</span>':''}</p></div>`;
   const cb=ov.querySelector('.cur');if(cb)cb.scrollIntoView({block:'nearest'});
   return;
  }
@@ -619,6 +627,13 @@ function draw(){
    const done=bite>=4;
    drawChar(f,done?'joy':(chew?'eat':'normal1'),110,70+(chew&&!done?2:0),false);
    if(done){bar.textContent='おいしい！';drawItem('heart2',170,40+(Math.floor(e/260)%2)*4,24)}
+   return;
+  }
+  if(msgPose==='drink'){
+   const e=Date.now()-msgStart,sip=Math.floor(e/260)%2;
+   drawChar(f,e<1800?(sip?'eat':'normal1'):'joy',80,70+(e>=1800&&Math.floor(e/160)%2?-3:0),false);
+   if(e<1800){const lv=Math.max(0,1-e/1800);g.fillStyle='#3a2a1e';g.fillRect(150,62,22,30);g.fillStyle='#eaf7ff';g.fillRect(152,64,18,26);g.fillStyle='#7cc7f0';const h=Math.round(24*lv);g.fillRect(152,64+26-h,18,h);g.fillStyle='rgba(255,255,255,.8)';g.fillRect(154,66,3,10)}
+   else{const t=Math.floor(e/180)%2;for(const[px,py]of[[52,60],[168,56],[56,120],[170,118]])drawItem('star',px,py+(t?3:0),12)}
    return;
   }
   if(msgPose==='flush'){
@@ -686,8 +701,7 @@ function loop(){
  renderRun();
 }
 
-/* ===== Strava ボーナス ===== */
-const RATE={Run:2,TrailRun:2,VirtualRun:2,Walk:1,Hike:1.5};
+/* ===== おみず ===== */
 const dayOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const localISO=d=>dayOf(d)+'T'+[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
 function nextDay(s){const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+1);return dayOf(d)}
@@ -698,69 +712,50 @@ function devId(){try{const c=JSON.parse(localStorage.getItem('omz-cfg')||'{}');i
  let d=null;try{d=localStorage.getItem('potemaru-dev')}catch(e){}
  if(!d){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';d=Array.from(crypto.getRandomValues(new Uint8Array(28)),b=>A[b%62]).join('');try{localStorage.setItem('potemaru-dev',d)}catch(e){}}
  return d}
-function showLogin(v){$('#slogin').hidden=!v}
-$('#slogin').onclick=()=>{const u=RELAY+'?login='+devId()+'&app=potemaru';if(!window.open(u,'_blank'))location.href=u;$('#syncMsg').textContent='Stravaで「許可」したら、ここに もどって「どうき」を おしてね'};
-let lastRelay=0;
-async function relaySync(auto){
- const m=$('#syncMsg');lastRelay=Date.now();
- const r=await fetch(RELAY+'?dev='+encodeURIComponent(devId())+'&start='+(window.DEVAPP?'2026-12-01':dayOf(new Date(st.born)))).then(x=>x.json());
- if(r){cfg.strava=!!r.strava;save()}
- if(!r||!r.strava){showLogin(true);m.textContent=r&&r.expired?'Stravaに もういちど ログインしてね':'まだ Stravaと つながっていません。「Stravaで ログイン」から つないでね';return}
- showLogin(false);
- if(r.error){m.textContent='Stravaの きろくを よめませんでした。少しあとで ためしてね';return}
- const days=(r.trip&&r.trip.days)||{};st.rdays=st.rdays||{};
- let got=0,n=0,kmAdd=0;
- for(const day of Object.keys(days).sort()){
-  const km=+days[day]||0,add=km-(st.rdays[day]||0);if(add<0.3)continue;
-  st.rdays[day]=km;let pt=Math.max(1,Math.round(add*1.5));
-  if(st.streak.d!==day){st.streak.n=st.streak.d&&nextDay(st.streak.d)===day?st.streak.n+1:1;st.streak.d=day;pt+=3+Math.min(5,st.streak.n)}
-  const used=st.daily[day]||0;pt=Math.max(0,Math.min(pt,30-used));st.daily[day]=used+pt;
-  st.pts+=pt;got+=pt;n++;kmAdd+=add;st.km+=add;st.walkKm+=add;
-  st.hap=Math.min(4,st.hap+1);st.wt=Math.max(1,st.wt-Math.floor(add));
-  st.log.unshift({name:'ラン・ウォーク',km:Math.round(add*100)/100,pt,day});
- }
- st.log=st.log.slice(0,20);const keep=Object.keys(st.daily).sort().slice(-14);st.daily=Object.fromEntries(keep.map(k=>[k,st.daily[k]]));
- clearNeed();save();
- if(n){m.textContent=`${kmAdd.toFixed(1)}km ぶん、${got}pt ゲット！`;se('bonus');if(st.form!=='egg'&&!st.gone&&mode==='main')msg(`+${got}pt ゲット！`,2200,null,'joy')}
- else if(!auto)m.textContent='新しい きろくは ありませんでした';
+const WKEY=PFX+'potemaru-water',WGOAL=1500,WCAP=25,WUNLOCK=5000,WCD=30*60000;
+let W={days:{},last:0,total:0,streak:{d:'',n:0}};
+try{W=Object.assign(W,JSON.parse(localStorage.getItem(WKEY))||{})}catch(e){}
+const saveW=()=>{if(window.__noSave)return;try{localStorage.setItem(WKEY,JSON.stringify(W))}catch(e){}};
+const wDay=k=>W.days[k]||(W.days[k]={cups:0,ml:0,late:0,pt:0,goal:false});
+const unlocked=()=>W.total>=WUNLOCK;
+const wGoalDay=d=>{const x=W.days[dayOf(d)];return!!(x&&x.goal&&x.ml-x.late>=WGOAL)};
+function wMsg(t){const m=$('#wMsg');m.textContent=t;m.dataset.keep='1';clearTimeout(wMsg.t);wMsg.t=setTimeout(()=>{delete m.dataset.keep;renderRun()},6000)}
+function drinkWater(ml,late,force){
+ wake();const now=Date.now(),day=dayOf(new Date()),D=wDay(day);
+ if(!late&&!force&&now-W.last<WCD){wMsg(`あと ${Math.ceil((WCD-(now-W.last))/60000)}ぷんで つぎを きろく できるよ`);se('okori');return}
+ D.cups+=ml/250;D.ml+=ml;W.total+=ml;if(!st.gone&&st.form!=='egg'){st.wMl=(st.wMl||0)+ml;st.wCups=(st.wCups||0)+ml/250}
+ if(late){D.late+=ml;if(D.ml>=WGOAL)D.goal=true;saveW();save();wMsg(`${ml}ml を きろくしたよ（ポイントは なし）`);renderRun();return}
+ W.last=now;let pt=ml===250?2:4,goalNow=false;
+ if(!D.bonus&&D.ml-D.late>=WGOAL){D.goal=true;D.bonus=true;goalNow=true;pt+=5;
+  W.streak.n=W.streak.d&&nextDay(W.streak.d)===day?W.streak.n+1:1;W.streak.d=day;pt+=Math.min(5,W.streak.n)}
+ pt=Math.max(0,Math.min(pt,WCAP-D.pt));D.pt+=pt;st.pts+=pt;
+ if(!st.gone&&st.form!=='egg'){st.hap=Math.min(4,st.hap+1);clearNeed(1)}
+ saveW();save();se('bonus');
+ wMsg(goalNow?`うるおい まんたん！ +${pt}pt`:pt?`+${pt}pt ゲット！`:'きょうの ポイントは じょうげんだよ');
+ if(st.form!=='egg'&&!st.gone&&!st.movedOut&&st.light&&!asleepAt(new Date())){go('care');msg(goalNow?'うるおい まんたん！ きょうは びょうきに なりにくいよ':'ごくごく… おいしい！',2600,null,'drink')}
+ renderRun();draw();
 }
-async function sync(){
- const btn=$('#sync'),m=$('#syncMsg');wake();
- if(!IS_CLAUDE){btn.disabled=true;m.textContent='Stravaを みています…';try{await relaySync(false)}catch(e){m.textContent='つながりませんでした。電波を たしかめてね'}finally{btn.disabled=false;renderRun();draw()}return}
- btn.disabled=true;m.textContent='Stravaに つないでいます…';
- try{
-  const mcp=await Promise.race([mcpP,new Promise(r=>setTimeout(()=>r(null),15000))]);
-  if(!mcp){m.textContent='この画面からは Stravaに つなげません。claude.aiで ひらいて、Stravaを 連携してください。';return}
-  const since=Math.max(st.born,Date.now()-7*864e5);
-  const res=await mcp.callTool('Strava','list_activities',{first:100,range_start:localISO(new Date(since)),ordering:'StartDateLocalAsc'});
-  let p=res&&res.payload!==undefined?res.payload:res;
-  if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}}
-  const acts=(p&&p.activities)||[];
-  let got=0,n=0,kmAdd=0;
-  for(const a of acts){
-   const id=String(a.id);if(st.claimed.includes(id))continue;
-   const t=Date.parse(a.start_local);if(!(t>=st.born))continue;
-   const km=((a.summary&&a.summary.distance)||0)/1000,rate=RATE[a.sport_type]||0;
-   st.claimed.push(id);
-   if(!rate||km<0.3)continue;
-   const day=dayOf(new Date(t));
-   let pt=Math.max(1,Math.round(km*rate));
-   if(st.streak.d!==day){st.streak.n=st.streak.d&&nextDay(st.streak.d)===day?st.streak.n+1:1;st.streak.d=day;pt+=3+Math.min(5,st.streak.n)}
-   const used=st.daily[day]||0;pt=Math.max(0,Math.min(pt,30-used));st.daily[day]=used+pt;
-   st.pts+=pt;got+=pt;n++;kmAdd+=km;st.km+=km;if(rate===2)st.runKm+=km;else st.walkKm+=km;
-   st.hap=Math.min(4,st.hap+1);st.wt=Math.max(1,st.wt-Math.floor(km));
-   st.log.unshift({name:String(a.name||a.sport_type),km:Math.round(km*100)/100,pt,day});
-  }
-  st.claimed=st.claimed.slice(-500);st.log=st.log.slice(0,20);
-  const keep=Object.keys(st.daily).sort().slice(-14);st.daily=Object.fromEntries(keep.map(k=>[k,st.daily[k]]));
-  clearNeed();save();
-  if(n){m.textContent=`新しい きろく ${n}件、${kmAdd.toFixed(1)}km で ${got}pt ゲット！`;se('bonus');if(st.form!=='egg'&&!st.gone)msg(`+${got}pt ゲット！`,2200,null,'joy')}
-  else m.textContent='新しい きろくは ありませんでした';
- }catch(e){
-  m.textContent='Stravaに つながりませんでした（'+String((e&&(e.code||e.message))||e).slice(0,80)+'）';
- }finally{btn.disabled=false;renderRun();draw()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){drinkWater(b.dataset.w==='250'?250:500,false);return}
+ const l=e.target.closest('[data-wl]');if(l){drinkWater(+l.dataset.wl,true);$('#wLateBox').hidden=true;return}
+ const c=e.target.closest('[data-cal]');if(c){calSel=c.dataset.cal;const D=W.days[calSel],[y,m,d]=calSel.split('-');
+  $('#calInfo').textContent=D&&D.ml?`${+m}月${+d}日：${D.cups}杯・${(D.ml/1000).toFixed(2)}L　${D.goal?'もくひょう たっせい！':'もくひょうまで あと '+((WGOAL-D.ml)/1000).toFixed(2)+'L'}${D.late?'（うち 漏れてた分 '+(D.late/1000).toFixed(2)+'L）':''}`:`${+m}月${+d}日：きろくなし`;renderCal()}});
+$('#wLate').onclick=()=>{$('#wLateBox').hidden=!$('#wLateBox').hidden};
+$('#wdAdd').onclick=()=>drinkWater(250,false,true);
+$('#wdCd').onclick=()=>{W.last=0;saveW();wMsg('クールダウンを 解除しました');renderRun()};
+$('#wdReset').onclick=()=>{const k=dayOf(new Date()),D=W.days[k];if(D){W.total=Math.max(0,W.total-D.ml);delete W.days[k]}W.last=0;saveW();wMsg('きょうの おみずを リセットしました');renderRun()};
+let calM=null,calSel='';
+function renderCal(){
+ const now=new Date();if(!calM)calM=new Date(now.getFullYear(),now.getMonth(),1);
+ $('#calTitle').textContent=`${calM.getFullYear()}年 ${calM.getMonth()+1}月`;
+ const first=calM.getDay(),n=new Date(calM.getFullYear(),calM.getMonth()+1,0).getDate(),today=dayOf(now);
+ let h='日月火水木金土'.split('').map(c=>`<b>${c}</b>`).join('');for(let i=0;i<first;i++)h+='<i></i>';
+ for(let d=1;d<=n;d++){const k=dayOf(new Date(calM.getFullYear(),calM.getMonth(),d)),D=W.days[k];
+  h+=`<button data-cal="${k}" class="${D&&D.goal?'g':''} ${k===today?'t':''} ${k===calSel?'sel':''}">${d}<span>${D&&D.cups?(D.goal?'★':'')+D.cups+'杯':''}</span></button>`}
+ const c=$('#cal');if(c.dataset.h!==h){c.innerHTML=h;c.dataset.h=h}
 }
-$('#sync').onclick=sync;
+$('#calPrev').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);renderCal()};
+$('#calNext').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);renderCal()};
+
 const REW=[
  {k:'feast',n:'ごちそう',c:3,d:'おなか まんたん・ごきげん +1・たいじゅう +1g',f:()=>{st.hun=4;st.hap=Math.min(4,st.hap+1);st.wt+=1;return['ごちそう！','feast','eat']}},
  {k:'toy',n:'おもちゃ',c:2,d:'ごきげん まんたん',f:()=>{st.hap=4;return['わーい！','toy','joy']}},
@@ -773,20 +768,25 @@ const REW=[
 ];
 function giftBtn(r,i){
  const ng=st.gone||st.form==='egg';
- if(r.sv&&!cfg.strava&&!(r.deco&&st.owned.includes(r.k)))return`<button class="pill" disabled>Strava連携で</button>`;
+ if(r.sv&&!unlocked()&&!(r.deco&&st.owned.includes(r.k)))return`<button class="pill" disabled>おみず5Lで</button>`;
  if(r.deco&&st.owned.includes(r.k))return`<button class="pill" data-r="${i}" ${ng?'disabled':''}>${st.decoOn.includes(r.k)?'しまう':'かざる'}</button>`;
  return`<button class="pill" data-r="${i}" ${st.pts<r.c||ng?'disabled':''}>プレゼント</button>`;
 }
 function renderRun(){
- $('#sPts').textContent=st.pts;$('#sKm').textContent=st.km.toFixed(1);$('#sStreak').textContent=st.streak.n;
- const html=REW.map((r,i)=>`<div class="rw"><div>${r.n}　<b>${r.deco&&st.owned.includes(r.k)?'もってる':r.c+'pt'}</b>${r.k==='star'?`（${st.stars}/3）`:''}<small>${r.d}</small></div>${giftBtn(r,i)}</div>`).join('');
- const lg=st.log.length?st.log.map(l=>`<li>${esc(l.day)}　${esc(l.name)}　${esc(l.km)}km　+${esc(l.pt)}pt</li>`).join(''):'<li>まだ ありません</li>';
- const L=$('#log');if(L.dataset.h!==lg){L.innerHTML=lg;L.dataset.h=lg}
+ const today=dayOf(new Date()),D=W.days[today]||{cups:0,ml:0,goal:false};
+ $('#sPts').textContent=st.pts;$('#wToday').textContent=D.cups;
+ $('#wStreak').textContent=W.streak.d&&(W.streak.d===today||nextDay(W.streak.d)===today)?W.streak.n:0;
+ $('#wFill').style.width=Math.min(100,D.ml/WGOAL*100)+'%';
+ $('#wGoal').textContent=`きょう ${(D.ml/1000).toFixed(2)}L ／ もくひょう ${(WGOAL/1000).toFixed(1)}L${D.goal?'　うるおい まんたん！':''}　（累計 ${(W.total/1000).toFixed(1)}L）`;
+ const left=WCD-(Date.now()-W.last);document.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('dim',left>0));
+ if(!$('#wMsg').dataset.keep)$('#wMsg').textContent=left>0?`つぎの きろくまで あと ${Math.ceil(left/60000)}ぷん`:'';
+ renderCal();
 }
+
 const giftClick=e=>{const b=e.target.closest('button[data-r]');if(!b)return;doGift(+b.dataset.r)};
 function doGift(ri){wake();const r=REW[ri];if(st.gone)return;if(st.form==='egg'){mode='main';msg('うまれてから あげようね',1500);return}
  if(r.deco&&st.owned.includes(r.k)){const on=st.decoOn.includes(r.k);st.decoOn=on?st.decoOn.filter(x=>x!==r.k):[...st.decoOn,r.k];save();se('ok');renderRun();go('care');mode='main';if(!on)msg('すてき！',1600,null,'joy');draw();return}
- if(r.sv&&!cfg.strava&&!(r.deco&&st.owned.includes(r.k))){mode='main';msg('Stravaと つなぐと もらえるよ',1800,null,'no');return}
+ if(r.sv&&!unlocked()&&!(r.deco&&st.owned.includes(r.k))){mode='main';msg(`おみずを あと ${((WUNLOCK-W.total)/1000).toFixed(1)}L のむと もらえるよ`,2000,null,'no');return}
  if(st.pts<r.c){mode='main';msg('ポイントが たりないよ',1500,null,'no');se('okori');return}st.pts-=r.c;st.gifts++;
  if(r.deco){st.owned.push(r.k);st.decoOn.push(r.k);st.hap=Math.min(4,st.hap+1);clearNeed(1);save();se('bonus');go('care');msg(r.n+'を かざった！',2000,null,'joy');renderRun();return}
  const [t,it,pose]=r.f();clearNeed(1);save();se('bonus');go('care');msg(t,2000,it,pose);renderRun()}
@@ -801,13 +801,14 @@ function addCard(c){if(album.some(a=>a.id===c.id))return;album.push(c);saveAlbum
 const fmtD=t=>{const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()}`};
 function pic(f){const im=charImg(f,'normal');return im?`<img src="${esc(im.src)}" alt="">`:`<canvas width="80" height="80" data-f="${esc(f)}"></canvas>`}
 function paintCanv(root){root.querySelectorAll('canvas[data-f]').forEach(c=>{const x2=c.getContext('2d');x2.fillStyle=BG;x2.fillRect(0,0,80,80);const f=c.dataset.f,hid=c.dataset.h==='1';const a=S[f]||S.egg;a.forEach((row,r)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;x2.fillStyle=hid?'rgba(43,35,80,.2)':pixCol(f,ch);x2.fillRect(i*5,r*5,5,5)}})})}
+const wTxt=c=>c.wMl!=null?`おみず ${c.wCups||0}杯（${((c.wMl||0)/1000).toFixed(1)}L）`:`${c.km||0}km`;
 function cardHTML(c,now){
  const cls=now?'now':c.endType==='leave'?'leave':'';
  const bdt=now?'そだて中':({grad:'立派に巣立った',leave:'家出してしまった'})[c.endType]||'';
  const fi=(!now&&IMG['card_'+c.endType])||IMG.card_frame;const f2=fi&&fi!==IMG.card_frame?' f2':'';
  const fr=fi?` style="background-image:url('${esc(fi.src)}')"`:'';const fc=fi?' framed'+f2:'';
  const stp=now?'':({grad:`<span class="stamp sg${IMG.stamp_grad?' img" style="background-image:url('+esc(IMG.stamp_grad.src)+')':''}">立派に<br>巣立った</span>`,leave:`<span class="stamp sl${IMG.stamp_leave?' img" style="background-image:url('+esc(IMG.stamp_leave.src)+')':''}">家出して<br>しまった</span>`})[c.endType]||'';
- return `<div class="tc ${cls}${fc}"${fr}>${now?`<span class="bd">${esc(bdt)}</span>`:''}${stp}<div class="gn">${esc(c.gen)}代目</div><div class="nm">【${esc(c.name||'？')}】</div><div class="pic">${pic(c.form)}</div><div class="st">${esc(NAME[c.form]||'')}　${esc(c.days)}さい<br>${esc(c.km)}km・プレゼント${esc(c.gifts||0)}${fc?'':`<br>${esc(fmtD(c.born))}〜${now?'':esc(fmtD(c.endAt))}　${esc(c.wt)}g　ミス${esc(c.miss)}<br>${(c.path||[]).filter(p=>p!=='egg').map(p=>esc(NAME[p]||p)).join('→')}`}</div></div>`;
+ return `<div class="tc ${cls}${fc}"${fr}>${now?`<span class="bd">${esc(bdt)}</span>`:''}${stp}<div class="gn">${esc(c.gen)}代目</div><div class="nm">【${esc(c.name||'？')}】</div><div class="pic">${pic(c.form)}</div><div class="st">${esc(NAME[c.form]||'')}　${esc(c.days)}さい<br>${esc(wTxt(c))}・プレゼント${esc(c.gifts||0)}${fc?'':`<br>${esc(fmtD(c.born))}〜${now?'':esc(fmtD(c.endAt))}　${esc(c.wt)}g　ミス${esc(c.miss)}<br>${(c.path||[]).filter(p=>p!=='egg').map(p=>esc(NAME[p]||p)).join('→')}`}</div></div>`;
 }
 let cardData=[];
 async function saveCard(c,now){
@@ -817,7 +818,7 @@ async function saveCard(c,now){
  x.fillStyle='#3a2a1e';x.textAlign='center';x.textBaseline='middle';const F=n=>`${n}px DotGothic16,sans-serif`;
  x.font=F(26);x.fillText(`${c.gen}代目`,W/2,Y({o:182,n:140}));x.font=F(34);x.fillText(`【${c.name||'？'}】`,W/2,Y({o:226,n:184}));
  const im=charImg(c.form,'normal');if(im)x.drawImage(im,W/2-150,Y({o:300,n:250}),300,300);
- x.font=F(26);x.fillText(`${NAME[c.form]||''}　${c.days}さい`,W/2,Y({o:772,n:762}));x.fillText(`${c.km}km・プレゼント${c.gifts||0}`,W/2,Y({o:812,n:804}));
+ x.font=F(26);x.fillText(`${NAME[c.form]||''}　${c.days}さい`,W/2,Y({o:772,n:762}));x.fillText(`${wTxt(c)}・プレゼント${c.gifts||0}`,W/2,Y({o:812,n:804}));
  const bd=now?'そだて中':({grad:'立派に巣立った',leave:'家出してしまった'})[c.endType]||'';
  if(!now&&(c.endType==='grad'||c.endType==='leave')){const col=c.endType==='grad'?'#d6334a':'#55657a',L=c.endType==='grad'?['立派に','巣立った']:['家出して','しまった'];x.save();x.translate(W*0.70,Y({o:560,n:520}));x.rotate(-14*Math.PI/180);x.globalAlpha=.85;x.globalCompositeOperation='multiply';const si=IMG['stamp_'+c.endType];if(si){x.drawImage(si,-160,-160,320,320)}else{x.strokeStyle=col;x.lineWidth=8;x.beginPath();x.arc(0,0,150,0,7);x.stroke();x.lineWidth=4;x.beginPath();x.arc(0,0,132,0,7);x.stroke()}x.fillStyle=col;x.font='bold '+F(44);x.fillText(L[0],0,-30);x.fillText(L[1],0,34);x.restore()}
  else if(bd){x.font=F(24);const tw=x.measureText(bd).width+32;x.fillStyle='rgba(15,76,74,.92)';x.beginPath();const by=Y({o:842,n:836});x.roundRect(W/2-tw/2,by,tw,42,21);x.fill();x.fillStyle='#fff';x.fillText(bd,W/2,by+22)}
@@ -857,7 +858,7 @@ function zoomForm(f){let z=$('#zoom');if(!z){z=document.createElement('div');z.i
  z.innerHTML=`<div class="zc">${pic(f)}<div class="zn">${esc(NAME[f]||f)}</div><div class="zs">タップで とじる</div></div>`;paintCanv(z);se('sousa')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b)zoomForm(b.dataset.z)});
 async function packData(){
- const raw=JSON.stringify({v:1,st,cfg:{dex:[...dex]},album});
+ const raw=JSON.stringify({v:1,st,cfg:{dex:[...dex]},album,water:W});
  const bytes=new TextEncoder().encode(raw);let out=bytes;
  try{if(window.CompressionStream){out=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())}}catch(e){out=bytes}
  let b='';out.forEach(c=>b+=String.fromCharCode(c));return (out===bytes?'P0':'P1')+btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -885,7 +886,7 @@ function wireMove(){
    let d;try{d=await unpackData(v)}catch(e){$('#mvErr').textContent='コードが よめませんでした。さいごまで コピーできているか たしかめてね';return}
    if(!confirm(`${d.st.gen||1}代目【${d.st.name||'？'}】を うけとりますか？\nこの スマホに いる 子と アルバムは うわがき されます`))return;
    d.st.movedOut=false;d.st.t=Date.now();window.__noSave=true;
-   try{localStorage.setItem(KEY,JSON.stringify(d.st));const c=Object.assign({},cfg,{dex:[...new Set([...(cfg.dex||[]),...((d.cfg&&d.cfg.dex)||[])])]});localStorage.setItem(CKEY,JSON.stringify(c));localStorage.setItem(PFX+'mochikko-album',JSON.stringify(d.album||[]))}catch(e){$('#mvErr').textContent='ほぞんできませんでした';return}
+   try{localStorage.setItem(KEY,JSON.stringify(d.st));const c=Object.assign({},cfg,{dex:[...new Set([...(cfg.dex||[]),...((d.cfg&&d.cfg.dex)||[])])]});localStorage.setItem(CKEY,JSON.stringify(c));localStorage.setItem(PFX+'mochikko-album',JSON.stringify(d.album||[]));if(d.water)localStorage.setItem(PFX+'potemaru-water',JSON.stringify(d.water))}catch(e){$('#mvErr').textContent='ほぞんできませんでした';return}
    alert('おひっこし かんりょう！ よろしくね');location.reload()}};
  renderMove();
 }
@@ -893,7 +894,7 @@ function renderDex(){
  (st.path||[]).forEach(f=>dex.add(f));album.forEach(a=>(a.path||[a.form]).forEach(f=>dex.add(f)));
  $('#seenN').textContent=`みつけた すがた ${ALLF.filter(f=>dex.has(f)).length} / ${ALLF.length}`;
  const s=$('#seen');s.innerHTML=ALLF.map(f=>dex.has(f)?`<button class="sf" data-z="${esc(f)}" aria-label="${esc(NAME[f]||f)}">${pic(f)}</button>`:`<span class="q" aria-label="まだ であっていない">？</span>`).join('');paintCanv(s);
- const cur=st.gone?null:{gen:st.gen,name:st.name,form:st.form,born:st.born,days:Math.floor(st.age/1440),wt:st.wt,km:Math.round(st.km*10)/10,miss:st.miss,gifts:st.gifts,path:st.path};
+ const cur=st.gone?null:{gen:st.gen,name:st.name,form:st.form,born:st.born,days:Math.floor(st.age/1440),wt:st.wt,km:Math.round(st.km*10)/10,wCups:st.wCups||0,wMl:st.wMl||0,miss:st.miss,gifts:st.gifts,path:st.path};
  const list=album.slice().sort((a,b)=>b.gen-a.gen||b.born-a.born);
  const all=(cur?[[cur,true]]:[]).concat(list.map(a=>[a,false]));cardData=all;
  const c=$('#cards');c.innerHTML=all.map(([d,n],i)=>`<div>${cardHTML(d,n)}<p style="text-align:center;margin:6px 0 0"><button class="pill" data-save="${i}">📷 がぞうで ほぞん</button></p></div>`).join('')||'<p>まだ カードは ありません</p>';paintCanv(c);
@@ -1038,16 +1039,16 @@ for(const k of BUNDLED){const im=new Image();im.onload=()=>{if(skin[k])return;IM
 /* ===== 起動 ===== */
 if(IS_CLAUDE)document.body.classList.add('claude','dev');
 try{if(new URLSearchParams(location.search).has('dev'))localStorage.setItem('potemaru-devmode','1');if(window.DEVAPP||localStorage.getItem('potemaru-devmode'))document.body.classList.add('dev')}catch(e){}
-if(!IS_CLAUDE){const auto=()=>{if(Date.now()-lastRelay>10*60e3)relaySync(true).then(()=>{renderRun();draw()}).catch(()=>{})};setTimeout(auto,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')auto()})}
+setInterval(()=>{if(!$('#v-run').hidden)renderRun()},30000);
 setSnd(cfg.snd);renderIcons();
 if(window.DEVAPP&&!st.dev99){st.pts+=99;st.dev99=1;save()}
 if(window.DEVAPP&&!cfg.seedAll){const AD=['fuwa','niko','shizu','maru','goro','tsun','itaz','kame','inu','hoshi'],MJ=['tsun','itaz','kame','inu'];let g=1;const now=Date.now();album.length=0;
  for(const f of AD)for(const t of['grad','leave']){const young=MJ.includes(f)?['peta','moji']:['child','koro'];const path=['egg','baby',...young,...(f==='hoshi'?['niko','hoshi']:[f])];const born=now-(30-g)*864e5;
-  album.push({id:`seed${g}`,gen:g,name:NAMEIDEA[g%NAMEIDEA.length],form:f,path,born,endAt:born+3*864e5,days:3,wt:8+g%7,km:Math.round((g*3.7)%40*10)/10,miss:t==='grad'?1:12,gifts:g%6,endType:t});g++}
+  album.push({id:`seed${g}`,gen:g,name:NAMEIDEA[g%NAMEIDEA.length],form:f,path,born,endAt:born+3*864e5,days:3,wt:8+g%7,km:0,wCups:6+g%9,wMl:(6+g%9)*250,miss:t==='grad'?1:12,gifts:g%6,endType:t});g++}
  saveAlbum();ALLF.forEach(f=>dex.add(f));if((st.gen||1)<g)st.gen=g;cfg.seedAll=1;save()}
 catchUp();draw();renderRun();try{wireMove()}catch(e){}renderDex();renderSlots();renderSheets();
 setInterval(loop,600);
-setInterval(()=>{if(Date.now()-jumpT<800||(mode==='msg'&&(msgPose==='evo'||msgPose==='flush'||msgPose==='cure'))||mode==='msg'||mode==='janres'||mode==='jk')draw()},110);
+setInterval(()=>{if(Date.now()-jumpT<800||(mode==='msg'&&(msgPose==='evo'||msgPose==='flush'||msgPose==='cure'||msgPose==='drink'))||mode==='msg'||mode==='janres'||mode==='jk')draw()},110);
 document.querySelector('.scr').addEventListener('click',e=>{if(mode!=='jk')return;wake();const r=e.currentTarget.getBoundingClientRect();jkPick(e.clientX-r.left<r.width/2?0:1);draw()});
 if(window.claude&&claude.use){
  mcpP=claude.use('mcp').catch(()=>null);
