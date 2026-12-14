@@ -653,7 +653,7 @@ function devId(){try{const c=JSON.parse(localStorage.getItem('omz-cfg')||'{}');i
  if(!d){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';d=Array.from(crypto.getRandomValues(new Uint8Array(28)),b=>A[b%62]).join('');try{localStorage.setItem('potemaru-dev',d)}catch(e){}}
  return d}
 function showLogin(v){$('#slogin').hidden=!v}
-$('#slogin').onclick=()=>{const u=RELAY+'?login='+devId();if(!window.open(u,'_blank'))location.href=u;$('#syncMsg').textContent='Stravaで「許可」したら、ここに もどって「どうき」を おしてね'};
+$('#slogin').onclick=()=>{const u=RELAY+'?login='+devId()+'&app=potemaru';if(!window.open(u,'_blank'))location.href=u;$('#syncMsg').textContent='Stravaで「許可」したら、ここに もどって「どうき」を おしてね'};
 let lastRelay=0;
 async function relaySync(auto){
  const m=$('#syncMsg');lastRelay=Date.now();
