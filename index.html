@@ -78,7 +78,7 @@ h2{font-size:24px;line-height:1.1;margin:0 0 12px;font-weight:400}
 .win .jk img{width:44px;height:44px;image-rendering:pixelated}
 .wh{font-size:20px;margin:14px 2px 8px;display:flex;align-items:center;gap:6px}.wh small{font-size:14px;opacity:.8;font-weight:400}
 .drop{display:inline-block;width:14px;height:18px;background:#5ab8f0;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;clip-path:polygon(50% 0,100% 62%,88% 92%,50% 100%,12% 92%,0 62%)}
-.wcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wcards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .wc{position:relative;display:flex;align-items:center;gap:4px;background:#fdf3dc;color:#3a2a1e;border:3px solid #3a2a1e;border-radius:10px;box-shadow:0 3px 0 #3a2a1e;padding:12px 4px 8px;font:inherit;text-align:left;min-height:64px}
 .wc:active{transform:translateY(2px);box-shadow:0 1px 0 #3a2a1e}.wc.dim{opacity:.55}
 .wc span{display:flex;flex-direction:column;line-height:1.15}.wc b{font-size:15px;font-weight:400;white-space:nowrap}.wc small{font-size:13px;opacity:.8}
@@ -147,7 +147,6 @@ details.card summary{cursor:pointer;font-size:17px}
  <div class="wcards">
   <button class="wc" data-w="250"><img class="wi" src="assets/w_cup.png" alt=""><span><b>コップ</b><small>250ml</small></span><i>+2pt</i></button>
   <button class="wc" data-w="500"><img class="wi" src="assets/w_bottle.png" alt=""><span><b>ボトル</b><small>500ml</small></span><i>+4pt</i></button>
-  <button class="wc" data-w="500g"><img class="wi" src="assets/w_gabu.png" alt=""><span><b>がぶ飲み</b><small>500ml</small></span><i>+4pt</i></button>
  </div>
  <div class="wrow"><button class="pill wl" id="wLate"><img src="assets/w_late.png" alt=""><span>漏れてたので記録<small>(ポイントなし)</small></span></button><p id="wMsg"></p></div>
  <div id="wLateBox" hidden style="text-align:center;margin:4px 0 0"><button class="pill" data-wl="250">コップ 250ml</button> <button class="pill" data-wl="500">500ml</button></div>
@@ -168,7 +167,7 @@ details.card summary{cursor:pointer;font-size:17px}
  <details class="card"><summary>ボーナスの ルール</summary>
   <div class="rules">
    <div><span>コップ1杯（250ml）</span><b>2pt</b></div>
-   <div><span>ボトル・がぶ飲み（500ml）</span><b>4pt</b></div>
+   <div><span>ボトル（500ml）</span><b>4pt</b></div>
    <div><span>つぎの きろくまで</span><b>30ぷん</b></div>
    <div><span>1日 1.5L たっせい</span><b>+5pt</b></div>
    <div><span>れんぞく たっせい</span><b>+日数pt（最大5）</b></div>
@@ -800,7 +799,7 @@ function renderCal(){
  const c=$('#cal');if(c.dataset.h!==h){c.innerHTML=h;c.dataset.h=h}
  $('#calSum').textContent=`今月の合計：${(tot/1000).toFixed(2).replace(/0$/,'')}L ／ 達成：${ach}日`;
  const D=W.days[calSel]||{cups:0,ml:0,goal:false,n:{}},dt=new Date(calSel+'T12:00:00'),wn='日月火水木金土'[dt.getDay()],N=D.n||{};
- const parts=[['cup','コップ',250],['bottle','ボトル',500],['gabu','がぶ飲み',500]].filter(x=>N[x[0]]).map(x=>`${x[1]} ×${N[x[0]]} (${N[x[0]]*x[2]}ml)`);if(D.late)parts.push(`漏れ記録 (${D.late}ml)`);
+ const parts=[['cup','コップ',250],['bottle','ボトル',500]].map(x=>[x[0],x[1],x[2],(N[x[0]]||0)+(x[0]==='bottle'?(N.gabu||0):0)]).filter(x=>x[3]).map(x=>`${x[1]} ×${x[3]} (${x[3]*x[2]}ml)`);if(D.late)parts.push(`漏れ記録 (${D.late}ml)`);
  const sk=D.goal?streakAt(calSel):0;
  $('#calInfo').innerHTML=`<div class="h"><b style="font-weight:400">${dt.getMonth()+1}月${dt.getDate()}日(${wn}) のきろく</b><b style="font-weight:400">${D.goal?'★':''}${(D.ml/1000).toFixed(2)}L (${D.cups}はい)</b></div>${parts.length?parts.join(' ／ '):'きろく なし'}<br>${sk?`<span class="sk">連続達成：${sk}日目！</span>`:''}${D.goal?'目標 1.5L 達成！ うるおい まんたん':D.ml?`目標 1.5L まで あと ${Math.ceil((WGOAL-D.ml)/250)}ぱい！(${WGOAL-D.ml}ml)`:''}`;
 }
