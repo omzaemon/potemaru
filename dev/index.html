@@ -864,6 +864,8 @@ $('#slots').addEventListener('change',async e=>{
 $('#ff').onclick=()=>{wake();st.t-=3600000;catchUp();draw();go('care')};
 const spdL=()=>{try{$('#spd').textContent='スピード ×'+(+localStorage.getItem('dev-speed')||1)}catch(e){}};spdL();
 $('#spd').onclick=()=>{const c=+localStorage.getItem('dev-speed')||1,n=c===1?3:c===3?10:1;localStorage.setItem('dev-speed',n);spdL()};
+$('#qPts').addEventListener('click',()=>{if(!window.DEVAPP)return;const v=prompt('ポイントを いくつに しますか？',st.pts);if(v==null)return;const n=Math.max(0,Math.min(9999,Math.floor(+v)));if(isNaN(n))return;st.pts=n;save();draw();renderRun()});
+if(window.DEVAPP)$('#qPts').style.cursor='pointer';
 $('#ff2').onclick=()=>{wake();const s0=st.evoQ;live=false;st.t-=3600000;catchUp();draw();if(st.evoQ&&mode==='main')playEvo()};
 let armed=0;
 $('#rs').onclick=e=>{
