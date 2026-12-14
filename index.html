@@ -216,7 +216,8 @@ nav button[aria-current=page]{opacity:1;color:var(--acc)}
 
 <script>
 {
-if(/[?&]reset\b/.test(location.search)){if(confirm('ぽてまるの データを ぜんぶ けして はじめから にしますか？\n（アルバムも きえます。Strava連携は そのまま）')){['mochikko-v1','mochikko-album','mochikko-cfg'].forEach(k=>localStorage.removeItem(k))}history.replaceState(null,'',location.pathname)}
+const PFX=window.DEVAPP?'dev-':'';
+if(/[?&]reset\b/.test(location.search)){if(confirm('ぽてまるの データを ぜんぶ けして はじめから にしますか？\n（アルバムも きえます。Strava連携は そのまま）')){['mochikko-v1','mochikko-album','mochikko-cfg'].forEach(k=>localStorage.removeItem(PFX+k))}history.replaceState(null,'',location.pathname)}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cv=$('#cv'),g=cv.getContext('2d'),ov=$('#ov'),bar=$('#bar');
@@ -343,7 +344,7 @@ function se(n){if(!ac||!cfg.snd)return;try{let t=ac.currentTime;for(const f of S
 function wake(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}}
 
 /* ===== 状態 ===== */
-const KEY='mochikko-v1',CKEY='mochikko-cfg';
+const KEY=PFX+'mochikko-v1',CKEY=PFX+'mochikko-cfg';
 const ALLF=['egg',...FORMS.map(f=>f[0])];
 const NAME=Object.fromEntries([['egg','たまご'],...FORMS.map(f=>[f[0],f[1]])]);
 const ENDN={grad:'ひとり立ち',leave:'いえで'};
@@ -724,8 +725,8 @@ function openGift(){if(st.gone||mode==='name')return;dlg=null;game=null;msgExtra
 $('#giftB').onclick=()=>{wake();if(mode==='gift'){mode='main';draw();return}openGift()};
 
 /* ===== アルバム（育てた子カード） ===== */
-let album=[];try{album=JSON.parse(localStorage.getItem('mochikko-album'))||[]}catch(e){}
-function saveAlbum(){try{localStorage.setItem('mochikko-album',JSON.stringify(album))}catch(e){}}
+let album=[];try{album=JSON.parse(localStorage.getItem(PFX+'mochikko-album'))||[]}catch(e){}
+function saveAlbum(){try{localStorage.setItem(PFX+'mochikko-album',JSON.stringify(album))}catch(e){}}
 function addCard(c){if(album.some(a=>a.id===c.id))return;album.push(c);saveAlbum();if(dbNS)dbNS.doc('album/'+c.id).set(c).catch(()=>{})}
 const fmtD=t=>{const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()}`};
 function pic(f){const im=charImg(f,'normal');return im?`<img src="${esc(im.src)}" alt="">`:`<canvas width="80" height="80" data-f="${esc(f)}"></canvas>`}
@@ -865,7 +866,7 @@ const BUNDLED=['koro_normal','koro_eat','koro_sleep','moji_normal','moji_eat','m
 for(const k of BUNDLED){const im=new Image();im.onload=()=>{if(skin[k])return;IMG[k]=im;renderIcons();renderSheets();renderSlots();renderDex();applyLogo();draw()};im.src='assets/'+k+'.png'}
 /* ===== 起動 ===== */
 if(IS_CLAUDE)document.body.classList.add('claude','dev');
-try{if(new URLSearchParams(location.search).has('dev'))localStorage.setItem('potemaru-devmode','1');if(localStorage.getItem('potemaru-devmode'))document.body.classList.add('dev')}catch(e){}
+try{if(new URLSearchParams(location.search).has('dev'))localStorage.setItem('potemaru-devmode','1');if(window.DEVAPP||localStorage.getItem('potemaru-devmode'))document.body.classList.add('dev')}catch(e){}
 if(!IS_CLAUDE){const auto=()=>{if(Date.now()-lastRelay>10*60e3)relaySync(true).then(()=>{renderRun();draw()}).catch(()=>{})};setTimeout(auto,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')auto()})}
 setSnd(cfg.snd);renderIcons();
 catchUp();draw();renderRun();renderDex();renderSlots();renderSheets();
