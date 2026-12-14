@@ -529,7 +529,7 @@ function draw(){
  $('#tag').textContent=st.form==='egg'?`${st.gen}代目　たまご`:`${st.gen}代目【${st.name||'？'}】${NAME[f]}`;
  if(st.gone){
   const gr=st.endType==='grad',ei=IMG[gr?'end_grad':'end_leave'];
-  if(gr&&IMG.end_grad2){g.imageSmoothingEnabled=true;g.drawImage(IMG.end_grad2,0,0,240,160);g.imageSmoothingEnabled=false;drawChar(f,'joy',80,74,false);const t=Math.floor(Date.now()/300)%2;for(const[px,py]of[[70,58],[162,50],[64,118],[168,116]])drawItem('star',px,py+(t?3:0),14);bar.style.display='block';bar.textContent=`${st.name||NAME[f]}は りっぱに ひとり立ち！　Bで つぎへ`;ov.style.display='none';return}
+  if(gr&&IMG.end_grad2){g.imageSmoothingEnabled=true;g.drawImage(IMG.end_grad2,0,0,240,160);g.imageSmoothingEnabled=false;g.save();g.translate(120,148);g.scale(.55,.55);g.translate(-120,-154);drawChar(f,'joy',80,74,false);g.restore();const t=Math.floor(Date.now()/300)%2;for(const[px,py]of[[88,92],[146,88],[84,126],[150,124]])drawItem('star',px,py+(t?3:0),12);bar.style.display='block';bar.textContent=`${st.name||NAME[f]}は りっぱに ひとり立ち！　Bで つぎへ`;ov.style.display='none';return}
   if(ei){g.drawImage(ei,0,0,240,160);bar.style.display='block';bar.textContent=`${st.name||NAME[f]}は ${ENDN[st.endType]||'いえで'}しました　Bで つぎの たまご`;ov.style.display='none';return}
   showOv(`${st.gen}代目【${st.name||'？'}】は\n${gr?'ひとり立ち しました！':'いえで しちゃった…'}\n${Math.floor(st.age/1440)}さい・${NAME[f]}\nカードに きろくしました\n\nBか タップで ${st.gen+1}代目の たまご`);return}
  if(mode==='name')return;
