@@ -87,7 +87,7 @@ h2{font-size:24px;line-height:1.1;margin:0 0 12px;font-weight:400}
 <section class="view on" id="v-care">
  <div class="stage">
   <div class="strip" id="r1"></div>
-  <div class="scr"><canvas id="cv" width="240" height="160" aria-label="ぽてまるの おへや"></canvas><div id="bar"></div><div id="ov"></div></div>
+  <div class="scr"><div style="position:relative"><img id="endbg" src="assets/end_grad2.png" alt="" hidden style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"><canvas id="cv" width="240" height="160" aria-label="ぽてまるの おへや" style="position:relative"></canvas></div><div id="bar"></div><div id="ov"></div></div>
   <div class="strip" id="r2"></div>
  </div>
  <div class="meters"><div>おなか <b id="mHun"></b></div><div>ごきげん <b id="mHap"></b></div></div>
@@ -527,9 +527,10 @@ function draw(){
  $('#mHun').textContent=st.form==='egg'?'ー':hearts(st.hun);$('#mHap').textContent=st.form==='egg'?'ー':hearts(st.hap);
  const f=st.form,sl=asleepAt(new Date()),b=fr%2;
  $('#tag').textContent=st.form==='egg'?`${st.gen}代目　たまご`:`${st.gen}代目【${st.name||'？'}】${NAME[f]}`;
+ $('#endbg').hidden=!(st.gone&&st.endType==='grad');
  if(st.gone){
   const gr=st.endType==='grad',ei=IMG[gr?'end_grad':'end_leave'];
-  if(gr&&IMG.end_grad2){g.imageSmoothingEnabled=true;g.drawImage(IMG.end_grad2,0,0,240,160);g.imageSmoothingEnabled=false;g.save();g.translate(120,148);g.scale(.37,.37);g.translate(-120,-154);drawChar(f,"joy",80,74,false);g.restore();const t=Math.floor(Date.now()/300)%2;for(const[px,py]of[[96,108],[138,104],[94,130],[142,128]])drawItem("star",px,py+(t?2:0),9);bar.style.display='block';bar.textContent=`${st.name||NAME[f]}は りっぱに ひとり立ち！　Bで つぎへ`;ov.style.display='none';return}
+  if(gr){g.clearRect(0,0,240,160);$('#endbg').hidden=false;g.save();g.translate(120,148);g.scale(.37,.37);g.translate(-120,-154);drawChar(f,"joy",80,74,false);g.restore();const t=Math.floor(Date.now()/300)%2;for(const[px,py]of[[96,108],[138,104],[94,130],[142,128]])drawItem("star",px,py+(t?2:0),9);bar.style.display='block';bar.textContent=`${st.name||NAME[f]}は りっぱに ひとり立ち！　Bで つぎへ`;ov.style.display='none';return}
   if(ei){g.drawImage(ei,0,0,240,160);bar.style.display='block';bar.textContent=`${st.name||NAME[f]}は ${ENDN[st.endType]||'いえで'}しました　Bで つぎの たまご`;ov.style.display='none';return}
   showOv(`${st.gen}代目【${st.name||'？'}】は\n${gr?'ひとり立ち しました！':'いえで しちゃった…'}\n${Math.floor(st.age/1440)}さい・${NAME[f]}\nカードに きろくしました\n\nBか タップで ${st.gen+1}代目の たまご`);return}
  if(mode==='name')return;
