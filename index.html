@@ -380,7 +380,7 @@ function adultForm(){
 }
 function end(type){
  if(SIM){st.gone=true;st.endType=type;return}
- st.gone=true;st.endType=type;st.endAt=st.t;
+ st.gone=true;st.endType=type;st.endAt=st.t;if(type==='grad')st.pts+=10;
  const c={id:`g${st.gen}-${st.born}`,gen:st.gen,name:st.name||'ななし',form:st.form,path:st.path.slice(),born:st.born,endAt:st.t,days:Math.floor(st.age/1440),wt:st.wt,km:Math.round(st.km*10)/10,miss:st.miss,gifts:st.gifts,endType:type};
  addCard(c);if(live)se(type==='grad'?'henshin':'tabidachi');
 }
@@ -471,12 +471,12 @@ function act(id){
  if(!st.light&&!sl&&id!=='light'&&id!=='stat')return msg('まっくらだよ',1300);
  switch(id){
  case'food':choose('なにを あげる？',['ごはん','おやつ'],i=>{mode='main';eat(i===1)});break;
- case'light':choose('でんき',['つける','けす'],i=>{mode='main';st.light=i===0;if(!st.light&&st.call==='light')st.call=null;se('ok');save()});break;
+ case'light':choose('でんき',['つける','けす'],i=>{mode='main';st.light=i===0;if(!st.light&&st.call==='light'){st.call=null;careBonus()}se('ok');save()});break;
  case'game':TK().play++;if(st.form==='baby')TK().babyPlay++;game={turn:0,catch:0};se('gameopen');janken();break;
- case'med':if(st.sick){st.sick--;msg(st.sick?'もう1かい！':'なおった！',1500,null,st.sick?'no':'joy');se('ok')}else msg('げんきだよ',1300,null,'no');break;
- case'flush':if(st.poop){st.poop=0;msg('ピカピカ！',1300,null,'joy');se('ok')}else msg('きれいだよ',1300);break;
+ case'med':if(st.sick){st.sick--;if(!st.sick)careBonus();msg(st.sick?'もう1かい！':'なおった！',1500,null,st.sick?'no':'joy');se('ok')}else msg('げんきだよ',1300,null,'no');break;
+ case'flush':if(st.poop){st.poop=0;careBonus();msg('ピカピカ！',1300,null,'joy');se('ok')}else msg('きれいだよ',1300);break;
  case'stat':mode='stat';page=0;break;
- case'disc':if(st.call==='wag'){st.disc=Math.min(100,st.disc+25);st.call=null;msg('しつけ せいこう！ わがままを はんせいしたよ',2400,null,'no');se('shitsuke')}else{st.hap=Math.max(0,st.hap-1);msg('わがままじゃ ないのに おこられた…しょぼん。',2400,null,'no');se('okori')}break;
+ case'disc':if(st.call==='wag'){st.disc=Math.min(100,st.disc+25);st.call=null;careBonus();msg('しつけ せいこう！ わがままを はんせいしたよ',2400,null,'no');se('shitsuke')}else{st.hap=Math.max(0,st.hap-1);msg('わがままじゃ ないのに おこられた…しょぼん。',2400,null,'no');se('okori')}break;
  }
  save();
 }
@@ -486,7 +486,8 @@ function eat(snack){
  if(snack){st.hap=Math.min(4,st.hap+1);st.wt+=2}else{st.hun++;st.wt++}
  clearNeed();msg('もぐもぐ…',2600,snack?'snack':'meal','eat');save();
 }
-function clearNeed(){if(st.call==='need'&&st.hun>0&&st.hap>0)st.call=null}
+function careBonus(){const d=dayOf(new Date());if(st.cpDay!==d){st.cpDay=d;st.cpN=0}if(st.cpN<3){st.cpN++;st.pts++;return true}return false}
+function clearNeed(nb){if(st.call==='need'&&st.hun>0&&st.hap>0){st.call=null;if(!nb)careBonus()}}
 const DIRS=['up','down','left','right'],DN={up:'うえ',down:'した',left:'ひだり',right:'みぎ'},DA={up:'↑',down:'↓',left:'←',right:'→'};
 let jcur=0;
 function janken(){mode='jk';jcur=0;draw()}
@@ -540,7 +541,7 @@ function draw(){
  $('#endbg').hidden=!(st.gone&&st.endType==='grad');
  if(st.gone){
   const gr=st.endType==='grad',ei=IMG[gr?'end_grad':'end_leave'];
-  if(gr){g.clearRect(0,0,240,160);$('#endbg').hidden=false;g.save();g.translate(120,148);g.scale(.37,.37);g.translate(-120,-154);drawChar(f,"joy",80,74,false);g.restore();const t=Math.floor(Date.now()/300)%2;for(const[px,py]of[[96,108],[138,104],[94,130],[142,128]])drawItem("star",px,py+(t?2:0),9);bar.style.display='block';bar.textContent=`${st.name||NAME[f]}は りっぱに ひとり立ち！　Bで つぎへ`;ov.style.display='none';return}
+  if(gr){g.clearRect(0,0,240,160);$('#endbg').hidden=false;g.save();g.translate(120,148);g.scale(.37,.37);g.translate(-120,-154);drawChar(f,"joy",80,74,false);g.restore();const t=Math.floor(Date.now()/300)%2;for(const[px,py]of[[96,108],[138,104],[94,130],[142,128]])drawItem("star",px,py+(t?2:0),9);bar.style.display='block';bar.textContent=`${st.name||NAME[f]}は りっぱに ひとり立ち！ ごほうび10pt　Bで つぎへ`;ov.style.display='none';return}
   if(ei){g.drawImage(ei,0,0,240,160);bar.style.display='block';bar.textContent=`${st.name||NAME[f]}は ${ENDN[st.endType]||'いえで'}しました　Bで つぎの たまご`;ov.style.display='none';return}
   showOv(`${st.gen}代目【${st.name||'？'}】は\n${gr?'ひとり立ち しました！':'いえで しちゃった…'}\n${Math.floor(st.age/1440)}さい・${NAME[f]}\nカードに きろくしました\n\nBか タップで ${st.gen+1}代目の たまご`);return}
  if(mode==='name')return;
@@ -560,7 +561,7 @@ function draw(){
  }
  if(mode==='gift'){
   ov.className='gw';ov.style.display='grid';
-  ov.innerHTML=`<div class="win" role="dialog" aria-label="プレゼント"><h3><span>プレゼント</span><span>${st.pts}pt</span></h3>${st.form==='egg'?'<p style="margin:6px 10px 0;font-size:13px">うまれたら あげられるよ</p>':''}<div class="gl">${REW.map((r,i)=>{const own=r.deco&&st.owned.includes(r.k);const lab=own?(st.decoOn.includes(r.k)?'しまう':'かざる'):r.c+'pt';const dis=!own&&st.pts<r.c;return`<button data-g="${i}" class="${i===gcur?'cur':''}" aria-disabled="${dis}"><span>${esc(r.n)}${r.k==='star'?`（${st.stars}/3）`:''}</span><small>${lab}</small></button>`}).join('')}<button data-g="close" class="${gcur===REW.length?'cur':''}"><span>とじる</span><small></small></button></div></div>`;
+  ov.innerHTML=`<div class="win" role="dialog" aria-label="プレゼント"><h3><span>プレゼント</span><span>${st.pts}pt</span></h3>${st.form==='egg'?'<p style="margin:6px 10px 0;font-size:13px">うまれたら あげられるよ</p>':''}<div class="gl">${REW.map((r,i)=>{const own=r.deco&&st.owned.includes(r.k);const lock=r.sv&&!cfg.strava&&!own;const lab=own?(st.decoOn.includes(r.k)?'しまう':'かざる'):lock?'Strava連携で':r.c+'pt';const dis=lock||(!own&&st.pts<r.c);return`<button data-g="${i}" class="${i===gcur?'cur':''}" aria-disabled="${dis}"><span>${esc(r.n)}${r.k==='star'?`（${st.stars}/3）`:''}</span><small>${lab}</small></button>`}).join('')}<button data-g="close" class="${gcur===REW.length?'cur':''}"><span>とじる</span><small></small></button></div></div>`;
   const cb=ov.querySelector('.cur');if(cb)cb.scrollIntoView({block:'nearest'});
   return;
  }
@@ -633,7 +634,7 @@ function loop(){
  if(mode==='msg'&&Date.now()>msgEnd){mode='main';msgExtra=null}
  if(mode==='janres'&&Date.now()-game.show.t>2400){
   if(game.turn>=5||game.catch>=3||game.turn-game.catch>=3){
-   const w=game.catch>=3,dr=false;if(w){st.hap=Math.min(4,st.hap+1);clearNeed()}st.wt=Math.max(1,st.wt-1);
+   const w=game.catch>=3,dr=false;if(w){st.hap=Math.min(4,st.hap+1);const hadNeed=st.call==='need';clearNeed();if(!hadNeed)careBonus()}st.wt=Math.max(1,st.wt-1);
    se('gameend');msg(w?'かった！ ごきげん アップ':dr?'ひきわけ！ たのしかったね':'まけちゃった…',1800,null,w||dr?'joy':'no');game=null;save();
   }else janken();
  }
@@ -663,6 +664,7 @@ let lastRelay=0;
 async function relaySync(auto){
  const m=$('#syncMsg');lastRelay=Date.now();
  const r=await fetch(RELAY+'?dev='+encodeURIComponent(devId())+'&start='+(window.DEVAPP?'2026-12-01':dayOf(new Date(st.born)))).then(x=>x.json());
+ if(r){cfg.strava=!!r.strava;save()}
  if(!r||!r.strava){showLogin(true);m.textContent=r&&r.expired?'Stravaに もういちど ログインしてね':'まだ Stravaと つながっていません。「Stravaで ログイン」から つないでね';return}
  showLogin(false);
  if(r.error){m.textContent='Stravaの きろくを よめませんでした。少しあとで ためしてね';return}
@@ -723,14 +725,15 @@ const REW=[
  {k:'feast',n:'ごちそう',c:3,d:'おなか まんたん＋ごきげん+1',f:()=>{st.hun=4;st.hap=Math.min(4,st.hap+1);st.wt+=1;return['ごちそう！','feast','eat']}},
  {k:'toy',n:'おもちゃ',c:2,d:'ごきげん まんたん',f:()=>{st.hap=4;return['わーい！','toy','joy']}},
  {k:'miss',n:'やりなおしの おまもり',c:6,d:'おせわミスを 1つ けす',f:()=>{st.miss=Math.max(0,st.miss-1);return['ミスが 1つ きえた',null,'joy']}},
- {k:'star',n:'ほしのかけら',c:5,d:'3つ あつめると…？（大人の ふわもち・にこもち）',f:()=>{st.stars++;st.hap=Math.min(4,st.hap+1);return[`ほしのかけら ${st.stars}こめ！`,'star','joy']}},
- {k:'deco_plant',n:'かんようしょくぶつ',c:4,deco:1,d:'おへやの かざり。1回 かえば 次の代も かざれる'},
- {k:'deco_clock',n:'かべどけい',c:4,deco:1,d:'おへやの かざり。1回 かえば 次の代も かざれる'},
- {k:'deco_window',n:'まど',c:4,deco:1,d:'おへやの かざり。1回 かえば 次の代も かざれる'},
- {k:'deco_plush',n:'ぬいぐるみ',c:4,deco:1,d:'おへやの かざり。1回 かえば 次の代も かざれる'},
+ {k:'star',n:'ほしのかけら',c:5,sv:1,d:'3つ あつめると…？（大人の ふわもち・にこもち）',f:()=>{st.stars++;st.hap=Math.min(4,st.hap+1);return[`ほしのかけら ${st.stars}こめ！`,'star','joy']}},
+ {k:'deco_plant',n:'かんようしょくぶつ',c:4,deco:1,sv:1,d:'おへやの かざり。1回 かえば 次の代も かざれる'},
+ {k:'deco_clock',n:'かべどけい',c:4,deco:1,sv:1,d:'おへやの かざり。1回 かえば 次の代も かざれる'},
+ {k:'deco_window',n:'まど',c:4,deco:1,sv:1,d:'おへやの かざり。1回 かえば 次の代も かざれる'},
+ {k:'deco_plush',n:'ぬいぐるみ',c:4,deco:1,sv:1,d:'おへやの かざり。1回 かえば 次の代も かざれる'},
 ];
 function giftBtn(r,i){
  const ng=st.gone||st.form==='egg';
+ if(r.sv&&!cfg.strava&&!(r.deco&&st.owned.includes(r.k)))return`<button class="pill" disabled>Strava連携で</button>`;
  if(r.deco&&st.owned.includes(r.k))return`<button class="pill" data-r="${i}" ${ng?'disabled':''}>${st.decoOn.includes(r.k)?'しまう':'かざる'}</button>`;
  return`<button class="pill" data-r="${i}" ${st.pts<r.c||ng?'disabled':''}>プレゼント</button>`;
 }
@@ -743,9 +746,10 @@ function renderRun(){
 const giftClick=e=>{const b=e.target.closest('button[data-r]');if(!b)return;doGift(+b.dataset.r)};
 function doGift(ri){wake();const r=REW[ri];if(st.gone)return;if(st.form==='egg'){mode='main';msg('うまれてから あげようね',1500);return}
  if(r.deco&&st.owned.includes(r.k)){const on=st.decoOn.includes(r.k);st.decoOn=on?st.decoOn.filter(x=>x!==r.k):[...st.decoOn,r.k];save();se('ok');renderRun();go('care');mode='main';if(!on)msg('すてき！',1600,null,'joy');draw();return}
+ if(r.sv&&!cfg.strava&&!(r.deco&&st.owned.includes(r.k))){mode='main';msg('Stravaと つなぐと もらえるよ',1800,null,'no');return}
  if(st.pts<r.c){mode='main';msg('ポイントが たりないよ',1500,null,'no');se('okori');return}st.pts-=r.c;st.gifts++;
- if(r.deco){st.owned.push(r.k);st.decoOn.push(r.k);st.hap=Math.min(4,st.hap+1);clearNeed();save();se('bonus');go('care');msg(r.n+'を かざった！',2000,null,'joy');renderRun();return}
- const [t,it,pose]=r.f();clearNeed();save();se('bonus');go('care');msg(t,2000,it,pose);renderRun()}
+ if(r.deco){st.owned.push(r.k);st.decoOn.push(r.k);st.hap=Math.min(4,st.hap+1);clearNeed(1);save();se('bonus');go('care');msg(r.n+'を かざった！',2000,null,'joy');renderRun();return}
+ const [t,it,pose]=r.f();clearNeed(1);save();se('bonus');go('care');msg(t,2000,it,pose);renderRun()}
 let gcur=0;
 function openGift(){if(st.gone||mode==='name')return;dlg=null;game=null;msgExtra=null;mode='gift';gcur=0;se('gameopen');draw();$('.stage').scrollIntoView({behavior:'smooth',block:'nearest'})}
 $('#giftB').onclick=()=>{wake();if(mode==='gift'){mode='main';draw();return}openGift()};
