@@ -273,10 +273,12 @@ body.claude .sa,body:not(.claude) .cl{display:none}
 #rot{display:none}
 @media (orientation:landscape) and (max-height:500px){#rot{display:grid;position:fixed;inset:0;z-index:50;background:var(--bg);place-content:center;text-align:center;gap:10px;font-size:20px}}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#0a3533;border-top:2px solid rgba(255,255,255,.12);padding-bottom:env(safe-area-inset-bottom)}
-nav button{min-height:64px;background:none;border:0;color:var(--ink);font-size:15px;opacity:.6}
+nav button{min-height:64px;background:none;border:0;color:var(--ink);font-size:13px;opacity:.8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px 0 6px}
+nav button img{width:44px;height:44px;object-fit:contain;image-rendering:pixelated;transition:transform .15s}
+nav button[aria-current]{opacity:1}nav button[aria-current] img{transform:scale(1.12)}
 nav button[aria-current=page]{opacity:1;color:var(--acc)}
 </style>
-<nav><button data-v="care" aria-current="page">おせわ</button><button data-v="run">おみず</button><button data-v="dex">アルバム</button><button data-v="set">せってい</button></nav>
+<nav><button data-v="care"><img src="assets/tab_care_off.png" alt=""><span>おせわ</span></button><button data-v="run"><img src="assets/tab_run_off.png" alt=""><span>おみず</span></button><button data-v="dex"><img src="assets/tab_dex_off.png" alt=""><span>アルバム</span></button><button data-v="set"><img src="assets/tab_set_off.png" alt=""><span>せってい</span></button></nav>
 
 <script>
 {
@@ -1084,7 +1086,8 @@ $('#rs').onclick=e=>{
 };
 
 /* ===== 画面きりかえ ===== */
-function go(v){document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v===v));if(v==='care')draw();if(v==='dex')renderDex();if(v==='run')renderRun()}
+function tabIcons(v){document.querySelectorAll('nav button').forEach(b=>{const im=b.querySelector('img');if(im)im.src=`assets/tab_${b.dataset.v}_${b.dataset.v===v?'on':'off'}.png`})}
+function go(v){tabIcons(v);document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v===v));if(v==='care')draw();if(v==='dex')renderDex();if(v==='run')renderRun()}
 document.querySelectorAll('nav button').forEach(b=>{b.setAttribute('aria-current','');b.onclick=()=>go(b.dataset.v)});
 document.querySelectorAll('nav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v==='care'));
 const T=$('#title');const start=()=>{wake();T.style.display='none';se('gameopen')};T.onclick=start;T.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')start()};
