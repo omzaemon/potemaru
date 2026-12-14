@@ -544,7 +544,7 @@ function draw(){
  if(mode!=='msg'&&mode!=='janres')bar.style.display='none';
  $('#qPts').textContent=`${st.pts}pt`;
  $('#mHun').textContent=st.form==='egg'?'ー':hearts(st.hun);$('#mHap').textContent=st.form==='egg'?'ー':hearts(st.hap);
- const f=st.form,sl=asleepAt(new Date()),b=fr%2;
+ const f=st.evoQ?st.evoQ.from:(mode==='msg'&&msgPose==='evo'&&Date.now()-msgStart<2400?evoFrom:st.form),sl=asleepAt(new Date()),b=fr%2;
  $('#tag').textContent=st.form==='egg'?`${st.gen}代目　たまご`:`${st.gen}代目【${st.name||'？'}】${NAME[f]}`;
  $('#endbg').hidden=!(st.gone&&st.endType==='grad');
  if(st.gone){
@@ -605,9 +605,9 @@ function draw(){
    return;
   }
   if(msgPose==='evo'){
-   const e=Date.now()-msgStart,sw=e<2400?Math.max(60,260-e/12):0,showNew=e>=2400||Math.floor(e/sw)%2===1;
+   const e=Date.now()-msgStart,sw=e<2400?Math.max(60,260-e/12):0,showNew=e>=2400||(e>800&&Math.floor(e/sw)%2===1);
    if(e<2400&&Math.floor(e/90)%5===0){g.fillStyle='rgba(255,255,255,.7)';g.fillRect(0,0,240,160)}
-   drawChar(showNew?f:evoFrom,e>=2400?'joy':'normal1',80,70,false);
+   drawChar(showNew?st.form:evoFrom,e>=2400?'joy':'normal1',80,70,false);
    const t=Math.floor(e/180)%2;for(const[px,py]of[[20,30],[200,40],[30,120],[190,118],[110,14]])drawItem('star',px,py+(t?4:0),e>=2400?20:14);
    if(e>=2400)bar.textContent=evoMsg;
    return;
