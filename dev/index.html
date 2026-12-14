@@ -95,7 +95,7 @@ h2{font-size:24px;line-height:1.1;margin:0 0 12px;font-weight:400}
  <div class="ctl">
   <div class="btns"><button class="bt" id="bA" aria-label="ひだりへ えらぶ"><img src="assets/btn_l.png" alt=""></button><button class="bt" id="bB" aria-label="けってい"><img src="assets/btn_ok.png" alt=""></button><button class="bt" id="bC" aria-label="みぎへ えらぶ"><img src="assets/btn_r.png" alt=""></button></div>
   <button class="giftb" id="giftB" aria-expanded="false"><img id="giftIco" alt=""><span>プレゼント</span></button>
-  <div class="devonly" style="text-align:center;margin-top:8px"><button class="pill" id="ff2">⏩ 1時間すすめる</button> <button class="pill" id="spd">スピード ×1</button></div>
+  <div class="devonly" style="text-align:center;margin-top:8px"><button class="pill" id="ff2">⏩ 1時間すすめる</button> <button class="pill" id="spd">スピード ×1</button> <button class="pill" id="clk">じこく：いま</button></div>
  </div>
 </section>
 
@@ -379,7 +379,9 @@ function save(){if(window.__noSave)return;try{localStorage.setItem(KEY,JSON.stri
 let live=false;
 
 const TK=()=>st.tk||(st.tk={meal:0,snack:0,play:0,babyPlay:0,wagIgnore:0,quickOff:0,nk:''});
-const asleepAt=d=>st.form!=='egg'&&(d.getHours()>=21||d.getHours()<7);
+const devClk=()=>{if(!window.DEVAPP)return'';try{return localStorage.getItem('dev-clk')||''}catch(e){return''}};
+const hourOf=d=>{const m=devClk();return m==='day'?12:m==='night'?22:d.getHours()};
+const asleepAt=d=>st.form!=='egg'&&(hourOf(d)>=21||hourOf(d)<7);
 let SIM=false;
 function rnd(){if(st.rs==null)st.rs=(Math.random()*4294967296)>>>0;let t=(st.rs=(st.rs+0x6D2B79F5)>>>0);t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
 function evolve(f){if(SIM){st.form=f;st.path.push(f);return}if(!live&&f!=='baby'){st.evoQ={from:(st.evoQ&&st.evoQ.from)||st.form,to:f}}st.form=f;st.path.push(f);dex.add(f);if(live){se(f==='baby'?'tanjou':'henshin');if(f!=='baby')msg(NAME[f]+'に なった！',2400)}}
@@ -998,6 +1000,8 @@ $('#slots').addEventListener('change',async e=>{
 });
 $('#ff').onclick=()=>{wake();st.t-=3600000;catchUp();draw();go('care')};
 const spdL=()=>{try{$('#spd').textContent='スピード ×'+(+localStorage.getItem('dev-speed')||1)}catch(e){}};spdL();
+const clkL=()=>{try{$('#clk').textContent='じこく：'+({day:'ひる',night:'よる'}[devClk()]||'いま')}catch(e){}};clkL();
+$('#clk').onclick=()=>{const c=devClk(),n=c===''?'day':c==='day'?'night':'';try{localStorage.setItem('dev-clk',n)}catch(e){}clkL();catchUp();draw()};
 $('#spd').onclick=()=>{const c=+localStorage.getItem('dev-speed')||1,n=c===1?3:c===3?10:1;localStorage.setItem('dev-speed',n);spdL()};
 $('#qPts').addEventListener('click',()=>{if(!window.DEVAPP)return;const v=prompt('ポイントを いくつに しますか？',st.pts);if(v==null)return;const n=Math.max(0,Math.min(9999,Math.floor(+v)));if(isNaN(n))return;st.pts=n;save();draw();renderRun()});
 if(window.DEVAPP)$('#qPts').style.cursor='pointer';
