@@ -76,6 +76,7 @@ h2{font-size:24px;line-height:1.1;margin:0 0 12px;font-weight:400}
 .win .jk button{display:grid;place-items:center;gap:2px;min-height:84px;border:2px solid var(--px);border-radius:14px;background:#fff7ec;color:var(--px);font-size:15px}
 .win .jk button.cur{background:var(--acc)}
 .win .jk img{width:44px;height:44px;image-rendering:pixelated}
+.win .gd{margin:8px 10px 2px;font-size:13px;line-height:1.5;min-height:2.9em}.win .gd span{opacity:.6;font-size:12px}
 .win .gl small{font-size:13px;white-space:nowrap}
 #title{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;text-align:center;gap:18px;padding:24px}
 #title img{max-width:min(80vw,420px)}
@@ -540,7 +541,7 @@ function press(b){
  draw();
 }
 $('#bA').onclick=()=>press('A');$('#bB').onclick=()=>press('B');$('#bC').onclick=()=>press('C');
-ov.addEventListener('click',e=>{const jb=e.target.closest('button[data-j]');if(jb&&mode==='jk'){wake();jkPick(+jb.dataset.j);draw();return}const gb=e.target.closest('button[data-g]');if(gb&&mode==='gift'){mode='main';if(gb.dataset.g!=='close')doGift(+gb.dataset.g);draw();return}if(mode==='gift'&&!e.target.closest('.win')){mode='main';draw();return}const bt=e.target.closest('button[data-o]');wake();if(bt&&mode==='dlg'){const d=dlg;dlg=null;d.cb(+bt.dataset.o);draw()}else if(mode==='stat'){page<3?page++:mode='main';draw()}else if(st.gone){press('B')}});
+ov.addEventListener('click',e=>{const jb=e.target.closest('button[data-j]');if(jb&&mode==='jk'){wake();jkPick(+jb.dataset.j);draw();return}const gb=e.target.closest('button[data-g]');if(gb&&mode==='gift'&&gb.dataset.g!=='close'&&+gb.dataset.g!==gcur){wake();gcur=+gb.dataset.g;se('sousa');draw();return}if(gb&&mode==='gift'){mode='main';if(gb.dataset.g!=='close')doGift(+gb.dataset.g);draw();return}if(mode==='gift'&&!e.target.closest('.win')){mode='main';draw();return}const bt=e.target.closest('button[data-o]');wake();if(bt&&mode==='dlg'){const d=dlg;dlg=null;d.cb(+bt.dataset.o);draw()}else if(mode==='stat'){page<3?page++:mode='main';draw()}else if(st.gone){press('B')}});
 document.addEventListener('keydown',e=>{if(!$('#v-care').classList.contains('on')||e.target.closest('input,details,.seg'))return;const k={a:'A',b:'B',c:'C',ArrowLeft:'A',ArrowRight:'C',Enter:'B'}[e.key];if(e.key==='Escape'&&mode!=='main'&&mode!=='msg'&&mode!=='janres'&&mode!=='name'){mode='main';dlg=null;game=null;draw();return}if(k)press(k)});
 
 /* ===== 描画 ===== */
@@ -580,7 +581,7 @@ function draw(){
  }
  if(mode==='gift'){
   ov.className='gw';ov.style.display='grid';
-  ov.innerHTML=`<div class="win" role="dialog" aria-label="プレゼント"><h3><span>プレゼント</span><span>${st.pts}pt</span></h3>${st.form==='egg'?'<p style="margin:6px 10px 0;font-size:13px">うまれたら あげられるよ</p>':''}<div class="gl">${REW.map((r,i)=>{const own=r.deco&&st.owned.includes(r.k);const lock=r.sv&&!cfg.strava&&!own;const lab=own?(st.decoOn.includes(r.k)?'しまう':'かざる'):lock?'Strava連携で':r.c+'pt';const dis=lock||(!own&&st.pts<r.c);return`<button data-g="${i}" class="${i===gcur?'cur':''}" aria-disabled="${dis}"><span>${esc(r.n)}${r.k==='star'?`（${st.stars}/3）`:''}</span><small>${lab}</small></button>`}).join('')}<button data-g="close" class="${gcur===REW.length?'cur':''}"><span>とじる</span><small></small></button></div></div>`;
+  ov.innerHTML=`<div class="win" role="dialog" aria-label="プレゼント"><h3><span>プレゼント</span><span>${st.pts}pt</span></h3>${st.form==='egg'?'<p style="margin:6px 10px 0;font-size:13px">うまれたら あげられるよ</p>':''}<div class="gl">${REW.map((r,i)=>{const own=r.deco&&st.owned.includes(r.k);const lock=r.sv&&!cfg.strava&&!own;const lab=own?(st.decoOn.includes(r.k)?'しまう':'かざる'):lock?'Strava連携で':r.c+'pt';const dis=lock||(!own&&st.pts<r.c);return`<button data-g="${i}" class="${i===gcur?'cur':''}" aria-disabled="${dis}"><span>${esc(r.n)}${r.k==='star'?`（${st.stars}/3）`:''}</span><small>${lab}</small></button>`}).join('')}<button data-g="close" class="${gcur===REW.length?'cur':''}"><span>とじる</span><small></small></button></div><p class="gd">${gcur<REW.length?esc(REW[gcur].d)+(REW[gcur].sv&&!cfg.strava&&!(REW[gcur].deco&&st.owned.includes(REW[gcur].k))?'（Strava連携で もらえるよ）':'')+'<br><span>もう1かい おすと プレゼント</span>':''}</p></div>`;
   const cb=ov.querySelector('.cur');if(cb)cb.scrollIntoView({block:'nearest'});
   return;
  }
@@ -756,14 +757,14 @@ async function sync(){
 }
 $('#sync').onclick=sync;
 const REW=[
- {k:'feast',n:'ごちそう',c:3,d:'おなか まんたん＋ごきげん+1',f:()=>{st.hun=4;st.hap=Math.min(4,st.hap+1);st.wt+=1;return['ごちそう！','feast','eat']}},
+ {k:'feast',n:'ごちそう',c:3,d:'おなか まんたん・ごきげん +1・たいじゅう +1g',f:()=>{st.hun=4;st.hap=Math.min(4,st.hap+1);st.wt+=1;return['ごちそう！','feast','eat']}},
  {k:'toy',n:'おもちゃ',c:2,d:'ごきげん まんたん',f:()=>{st.hap=4;return['わーい！','toy','joy']}},
  {k:'miss',n:'やりなおしの おまもり',c:6,d:'おせわミスを 1つ けす',f:()=>{st.miss=Math.max(0,st.miss-1);return['ミスが 1つ きえた',null,'joy']}},
- {k:'star',n:'ほしのかけら',c:5,sv:1,d:'3つ あつめると…？（大人の ふわもち・にこもち）',f:()=>{st.stars++;st.hap=Math.min(4,st.hap+1);return[`ほしのかけら ${st.stars}こめ！`,'star','joy']}},
- {k:'deco_plant',n:'かんようしょくぶつ',c:4,deco:1,sv:1,d:'おへやの かざり。1回 かえば 次の代も かざれる'},
- {k:'deco_clock',n:'かべどけい',c:4,deco:1,sv:1,d:'おへやの かざり。1回 かえば 次の代も かざれる'},
- {k:'deco_window',n:'まど',c:4,deco:1,sv:1,d:'おへやの かざり。1回 かえば 次の代も かざれる'},
- {k:'deco_plush',n:'ぬいぐるみ',c:4,deco:1,sv:1,d:'おへやの かざり。1回 かえば 次の代も かざれる'},
+ {k:'star',n:'ほしのかけら',c:5,sv:1,d:'ほしのかけら +1・ごきげん +1。3つ あつめると…？',f:()=>{st.stars++;st.hap=Math.min(4,st.hap+1);return[`ほしのかけら ${st.stars}こめ！`,'star','joy']}},
+ {k:'deco_plant',n:'かんようしょくぶつ',c:4,deco:1,sv:1,d:'おへやに かざる・ごきげん +1。1回 もらえば 次の代も かざれる'},
+ {k:'deco_clock',n:'かべどけい',c:4,deco:1,sv:1,d:'おへやに かざる・ごきげん +1。1回 もらえば 次の代も かざれる'},
+ {k:'deco_window',n:'まど',c:4,deco:1,sv:1,d:'おへやに かざる・ごきげん +1。1回 もらえば 次の代も かざれる'},
+ {k:'deco_plush',n:'ぬいぐるみ',c:4,deco:1,sv:1,d:'おへやに かざる・ごきげん +1。1回 もらえば 次の代も かざれる'},
 ];
 function giftBtn(r,i){
  const ng=st.gone||st.form==='egg';
