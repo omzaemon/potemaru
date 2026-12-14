@@ -216,6 +216,7 @@ nav button[aria-current=page]{opacity:1;color:var(--acc)}
 
 <script>
 {
+if(/[?&]reset\b/.test(location.search)){if(confirm('ぽてまるの データを ぜんぶ けして はじめから にしますか？\n（アルバムも きえます。Strava連携は そのまま）')){['mochikko-v1','mochikko-album','mochikko-cfg'].forEach(k=>localStorage.removeItem(k))}history.replaceState(null,'',location.pathname)}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cv=$('#cv'),g=cv.getContext('2d'),ov=$('#ov'),bar=$('#bar');
