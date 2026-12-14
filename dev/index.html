@@ -790,6 +790,17 @@ function predict(hours){
  }}finally{SIM=false;st=real}
  return out.sort((a,b)=>a.at-b.at);
 }
+window.potemaruUid=()=>devId()+(window.DEVAPP?'-dev':'');
+let lastSched='';
+function sendSched(){
+ try{
+  if(!window.Notification||Notification.permission!=='granted'||st.gone||st.form==='egg'||!st.name)return;
+  const ev=predict(12).filter(e=>e.at>Date.now()+60000).slice(0,8).map(e=>({at:e.at,m:e.m}));
+  const body=JSON.stringify(ev);if(body===lastSched)return;lastSched=body;
+  fetch(RELAY+'?notify='+encodeURIComponent(window.potemaruUid())+'&ev='+encodeURIComponent(body),{mode:'no-cors',keepalive:true}).catch(()=>{});
+ }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){catchUp();sendSched()}});
 function renderDex(){
  (st.path||[]).forEach(f=>dex.add(f));album.forEach(a=>(a.path||[a.form]).forEach(f=>dex.add(f)));
  $('#seenN').textContent=`みつけた すがた ${ALLF.filter(f=>dex.has(f)).length} / ${ALLF.length}`;
@@ -949,4 +960,14 @@ if(window.claude&&claude.use){
 }else{mcpP=Promise.resolve(null);$('#upNote').textContent='この画面では 画像を アップできません。'}
 }
 </script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body></html>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+OneSignalDeferred.push(async function(OneSignal){
+ try{
+  await OneSignal.init({appId:"f0be2a58-d40a-4f91-9f3d-dcf711ded7be",serviceWorkerPath:"potemaru/OneSignalSDKWorker.js",serviceWorkerUpdaterPath:"potemaru/OneSignalSDKWorker.js",serviceWorkerParam:{scope:"/potemaru/"}});
+  if(window.potemaruUid)await OneSignal.login(window.potemaruUid());
+  window.potemaruPush=OneSignal;
+ }catch(e){console.log('push init',e)}
+});
+</script></body></html>
