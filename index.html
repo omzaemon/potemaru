@@ -620,7 +620,7 @@ function loop(){
  if(!st.name&&st.form!=='egg'&&!st.gone&&mode==='main'&&$('#v-care').classList.contains('on')&&$('#title').style.display==='none')openName();
  if(mode==='msg'&&Date.now()>msgEnd){mode='main';msgExtra=null}
  if(mode==='janres'&&Date.now()-game.show.t>2400){
-  if(game.turn>=5){
+  if(game.turn>=5||game.catch>=3||game.turn-game.catch>=3){
    const w=game.catch>=3,dr=false;if(w){st.hap=Math.min(4,st.hap+1);clearNeed()}st.wt=Math.max(1,st.wt-1);
    se('gameend');msg(w?'かった！ ごきげん アップ':dr?'ひきわけ！ たのしかったね':'まけちゃった…',1800,null,w||dr?'joy':'no');game=null;save();
   }else janken();
