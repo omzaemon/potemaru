@@ -529,6 +529,7 @@ function draw(){
  $('#tag').textContent=st.form==='egg'?`${st.gen}代目　たまご`:`${st.gen}代目【${st.name||'？'}】${NAME[f]}`;
  if(st.gone){
   const gr=st.endType==='grad',ei=IMG[gr?'end_grad':'end_leave'];
+  if(ei&&gr){g.imageSmoothingEnabled=false;g.drawImage(ei,270,110,210,140,0,0,240,160);drawChar(f,'joy',28,72,false);const t=Math.floor(Date.now()/300)%2;for(const[px,py]of[[18,40],[128,52],[40,110],[140,118]])drawItem('star',px,py+(t?3:0),16);bar.style.display='block';bar.textContent=`${st.name||NAME[f]}は りっぱに ひとり立ち！　Bで つぎへ`;ov.style.display='none';return}
   if(ei){g.drawImage(ei,0,0,240,160);bar.style.display='block';bar.textContent=`${st.name||NAME[f]}は ${ENDN[st.endType]||'いえで'}しました　Bで つぎの たまご`;ov.style.display='none';return}
   showOv(`${st.gen}代目【${st.name||'？'}】は\n${gr?'ひとり立ち しました！':'いえで しちゃった…'}\n${Math.floor(st.age/1440)}さい・${NAME[f]}\nカードに きろくしました\n\nBか タップで ${st.gen+1}代目の たまご`);return}
  if(mode==='name')return;
